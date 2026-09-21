@@ -1246,16 +1246,16 @@ const Dashboard: React.FC<DashboardProps> = ({
 
             const openEditTm = (m: TeamMember) => {
               setEditingTeamMemberId(m.id);
-              setTmName(m.name); setTmRole(m.role); setTmBio(m.bio);
-              setTmYear(m.year); setTmSkills(m.skills.join(', '));
-              setTmImage(m.imageUrl); setTmType(m.memberType || 'team'); setTmImageFile(null);
+              setTmName(m.name || ''); setTmRole(m.role || ''); setTmBio(m.bio || '');
+              setTmYear(m.year || ''); setTmSkills(m.skills ? m.skills.join(', ') : '');
+              setTmImage(m.imageUrl || ''); setTmType(m.memberType || 'team'); setTmImageFile(null);
               setTeamMemberModalOpen(true);
             };
 
             const handleTmSubmit = async (e: React.FormEvent) => {
               e.preventDefault();
-              if (!tmName.trim()) { alert('Name is required'); return; }
-              if (!tmRole.trim()) { alert('Role is required'); return; }
+              if (!(tmName || '').trim()) { alert('Name is required'); return; }
+              if (!(tmRole || '').trim()) { alert('Role is required'); return; }
               setIsUploadingTm(true);
               let finalImageUrl = tmImage;
               try {
@@ -1264,9 +1264,9 @@ const Dashboard: React.FC<DashboardProps> = ({
                 }
                 const siblings = tmType === 'mentor' ? mentors : coreTeam;
                 const data: Omit<TeamMember, 'id'> = {
-                  name: tmName.trim(), role: tmRole.trim(), bio: tmBio.trim(),
-                  year: tmYear.trim(), imageUrl: finalImageUrl,
-                  skills: tmSkills.split(',').map(s => s.trim()).filter(Boolean),
+                  name: (tmName || '').trim(), role: (tmRole || '').trim(), bio: (tmBio || '').trim(),
+                  year: (tmYear || '').trim(), imageUrl: finalImageUrl || '',
+                  skills: (tmSkills || '').split(',').map(s => s.trim()).filter(Boolean),
                   memberType: tmType,
                   displayOrder: editingTeamMemberId
                     ? (teamMembers.find(m => m.id === editingTeamMemberId)?.displayOrder ?? 0)

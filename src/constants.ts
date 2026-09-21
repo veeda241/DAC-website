@@ -89,7 +89,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'President',
         bio: 'An aspiring Data Scientist with expertise in Machine Learning, Data Analytics, Deep Learning, and Generative Transformers. Passionate about solving complex challenges through data-driven solutions, I specialize in Explainable AI with Deep Learning, Generative AI, and building intelligent systems that bridge the gap between cutting-edge technology and real-world applications.',
         imageUrl: 'https://image2url.com/images/1764602252167-552a0c5e-f2d1-4844-90a5-1fe2df21461f.jpg',
-        year: 'Pre Final Year, ADS',
+        year: 'Final Year, ADS',
         skills: ['Leadership', 'Python', 'Machine Learning', 'Public Speaking', 'Retrieval-Augmented Generation (RAG)', 'AI Agents & LLM Evaluation', 'ETL & Data Pipelines', 'Machine Learning Interpretability', 'Explainable AI with CAM and CRP']
     },
     {
@@ -98,7 +98,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Vice President',
         bio: 'A driven learner who enjoys exploring technology, building ideas, and creating meaningful projects.\nI’m passionate about turning concepts into practical solutions through curiosity and consistent growth.\nWith focus and creativity, I aim to improve, innovate, and make a positive impact through my work.',
         imageUrl: 'https://image2url.com/r2/default/images/1770282404790-2e546545-33ae-479d-a952-daba7d6f31a0.jpeg',
-        year: 'Second Year',
+        year: 'Third Year, ADS',
         skills: ['AI & Programming', 'Problem-Solving', 'Creativity', 'Quick Learning', 'Communication', 'Leadership']
     },
     {
@@ -107,7 +107,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Technical Lead',
         bio: 'an enthusiastic learner in Data Science and AI. I work on exploring datasets to uncover patterns, trends, and meaningful insights. My learning domain includes data analytics, machine learning, AI applications, and real-world problem solving.I am building strong skills in Python, R, SQL, Excel, KNIME, Power BI, Tableau, Gen AI, and data visualization.I look forward to collaborating, contributing, and growing within our Data Analytics Club.',
         imageUrl: 'https://image2url.com/images/1764602216823-6172b215-5c1d-4a35-90ab-9a4a08f0c8f6.jpg',
-        year: 'Pre Final Year, ADS',
+        year: 'Final Year, ADS',
         skills: ['Python', 'R', 'SQL', 'Excel', 'KNIME', 'Power BI', 'Tableau', 'Gen AI', 'data visualization']
     },
     {
@@ -116,7 +116,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Technical Co-Lead',
         bio: 'AI & DS undergraduate skilled in Python, data handling, and foundational machine learning. Interested in AI agents, LLMs, reinforcement learning, and automation workflows. Focused on building impactful projects that bridge theory with real-world industry needs.',
         imageUrl: 'https://image2url.com/images/1764603119665-b581cb28-cc6a-4678-8eb6-08feaedc5eb3.jpg',
-        year: 'Second Year, ADS',
+        year: 'Third Year, ADS',
         skills: ['Matplotlib', 'Seaborn', 'Plotly', 'Looker Studio', 'Streamlit', 'Gradio', 'NumPy', 'OS', 'Requests', 'BeautifulSoup', 'Scikit-learn']
     },
     {
@@ -125,7 +125,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Design Lead',
         imageUrl: 'https://image2url.com/r2/default/images/1770282377134-dc448888-0d87-4818-8377-26182d4fd5b4.jpeg',
         bio: 'Dynamic and motivated learner who enjoys exploring technology, creativity, and meaningful ideas. Recognized for excellent communication skills, quick learning ability, and adaptability in fast-changing environments. Seeking opportunities in applying technical knowledge to impactful projects and gain hands-on experience in a collaborative and growth-oriented environment',
-        year: 'Pre Final Year, ADS',
+        year: 'Final Year, ADS',
         skills: ['Programming', 'Problem-Solving', 'Communication', 'Team work', 'Creativity', 'Leadership']
     },
     {
@@ -134,7 +134,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Co-Design Lead',
         bio: 'Passionate about AI, Machine Learning, IoT, and Full Stack Development, I enjoy building practical and impactful tech solutions. I love exploring new technologies, solving real-world problems, and creating intelligent systems through hands-on projects.\nskills Full Stack Development • Design Thinking • Programming • Creativity • Data Science',
         imageUrl: 'https://image2url.com/r2/default/images/1770282097309-b5ea3d21-10de-4b7e-9892-e8965775a439.jpeg',
-        year: 'Second Year',
+        year: 'Third Year, ADS',
         skills: ['Full Stack Development', 'Design Thinking', 'Programming', 'Creativity', 'Data Science']
     },
     {
@@ -143,7 +143,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Event Coordinator',
         bio: 'an AI/ML student, React Developer, Backend Developer, and SLM Model Developer with a strong passion for building intelligent, scalable solutions. My hands‑on experience includes developing innovative AI projects such projects as Nova AI and Aerorover, while also architecting full‑stack applications that combine dynamic front‑end experiences with robust backend systems. Beyond technical development, I thrive as a community leader in CodeHackPirates, where I engage peers, organize campus activities, and promote AI adoption. My work spans building interactive AI assistants with Hugging Face, Gradio, and Python, designing responsive interfaces with React, and implementing backend services that ensure reliability and performance. Driven by curiosity and collaboration, I aim to bridge creativity with engineering—developing language models, applications, and community initiatives that inspire innovation and make a lasting impact.',
         imageUrl: 'https://image2url.com/images/1764602138898-55d117ef-deb9-486c-96fa-6c377d90d5df.jpg',
-        year: 'Second Year ADS',
+        year: 'Third Year, ADS',
         skills: ['AI/ML Development', 'SLM (Small Language Model) Development', 'React Development', 'Backend Development', 'Full‑Stack Application Design', 'Interactive AI Assistants (Hugging Face, Gradio, Python)', 'Community Leadership']
     },
     {
@@ -152,7 +152,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Outreach Coordinator',
         bio: 'A confident learner who takes chances, leads when needed, and tackles challenges with clarity. I balance multiple priorities ,from technical work to teamwork — while staying focused on what’s right.With focus and determination, I balance technical thinking with people-first leadership,I strive to grow constantly, contribute meaningfully, and bring honesty and effort into everything I do.',
         imageUrl: 'https://image2url.com/images/1764602188058-4094ea2b-4bbc-4055-82c1-63154b310543.jpg',
-        year: 'Pre Final Year, ADS',
+        year: 'Final Year, ADS',
         skills: ['Leadership', 'Communication', 'Problem-Solving', 'Adaptability', 'Creativity', 'Critical Thinking']
     },
     {
@@ -161,7 +161,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Dataset Manager',
         bio: 'I’m deeply passionate about data science and analytics, driven by a strong desire to learn, innovate, and create solutions that deliver real value. I thrive on exploring new ideas, transforming insights into meaningful outcomes, and continuously elevating my skills to achieve excellence in everything I pursue.',
         imageUrl: 'https://image2url.com/r2/default/images/1770282137973-d442a757-8de3-4c94-a41f-8b25024a2363.jpeg',
-        year: 'Second Year, ADS',
+        year: 'Third Year, ADS',
         skills: ['Programming', 'Problem-Solving', 'Communication', 'Creativity', 'Leadership', 'Critical Thinking']
     },
     {
@@ -170,7 +170,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Dataset Manager',
         bio: 'I’m a grounded, curious learner who enjoys exploring creative tech ideas and meaningful conversations while staying calm and sharp in how I think. I love taking on challenges in AI and data, balancing structured technical work with open-ended exploration to build practical, scalable solutions that matter. As a quick learner and collaborative teammate, I focus on understanding things deeply and creating projects with real purpose.',
         imageUrl: 'https://image2url.com/images/1764601555812-fad66720-46b0-4a6e-ac2d-f0cfa8fbdce0.jpg',
-        year: 'Second Year, ADS',
+        year: 'Third Year, ADS',
         skills: ['AI & NLP', 'Data Analysis', 'Python', 'Problem Solving', 'Creativity & Ideation', 'Team Collaboration', 'Fast Learning']
     },
     {
@@ -179,7 +179,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Social Media Lead',
         bio: 'passionate explorer who thrives on uncovering new tech, sparking creativity, and diving into ideas that matter. I’m driven to turn visions into tangible solutions through innovation and relentless learning. With curiosity and grit, I aim to evolve, create, and leave a mark through my journey',
         imageUrl: 'https://image2url.com/images/1764601702833-886e6edb-7a40-4f77-8c6f-5126263ab780.jpg',
-        year: 'Second Year, ADS',
+        year: 'Third Year, ADS',
         skills: ['Tech Exploration', 'Creative Problem-Solving', 'Collaborative Communication', 'Rapid Learning', 'Critical Thinking', 'Idea Prototyping']
     },
     {
@@ -188,7 +188,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Social Media Lead',
         bio: 'I am an AI and Data Science student driven by a passion for data‑driven storytelling. Within the Data Science Club’s Social Media Department, I manage content creation, videography, photography, and editing. I enjoy blending creativity with analytics to craft narratives that inspire and engage our community. From documenting events to designing digital campaigns, I aim to make complex ideas accessible and visually appealing.',
         imageUrl: 'https://image2url.com/r2/default/images/1770282352971-2c4b3432-01b2-4e37-9c26-aaf808233594.jpeg',
-        year: 'Second Year, ADS',
+        year: 'Third Year, ADS',
         skills: ['Data‑Driven Storytelling', 'Content Creation', 'Videography', 'Photography', 'Video Editing', 'Photo Editing', 'Social Media Management', 'Creative Branding', 'Analytics Integration', 'Community Engagement']
     },
     {
@@ -197,7 +197,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Script Writer',
         bio: 'An AI & Data Science student who is passionate in Python, cybersecurity, and 3D modelling. Active campus host and podcast interviewer, engaged in tech communities, CTFs, and FOSS meetups. Driven by curiosity across gaming, literature, and creative digital design. With drive and adaptability, I continue to grow, contribute, and make an impact across every space I step into.',
         imageUrl: 'https://image2url.com/r2/default/images/1770282025605-0fa218e9-2740-47e5-99d1-b739e6119405.jpeg',
-        year: 'Second Year, ADS',
+        year: 'Third Year, ADS',
         skills: ['Python Programming', 'Cybersecurity Fundamentals', '3D Modelling (Blender)', 'Creative Design (Logos, Visuals)', 'Communication & Hosting']
     },
     {
@@ -206,7 +206,7 @@ export const MOCK_TEAM: TeamMember[] = [
         role: 'Script Writer',
         bio: 'An AI & Data Science enthusiast with a strong drive to explore emerging technology, creativity, and impactful innovation. Dedicated to transforming ideas into real solutions through continuous learning, hands-on building, and purposeful exploration. With curiosity, discipline, and determination, I aim to grow, innovate, and contribute meaningfully to the world through my work.',
         imageUrl: 'https://image2url.com/images/1764600769057-f5f0ded2-e469-43eb-a9c2-8310783902d2.jpg',
-        year: 'Second Year, ADS',
+        year: 'Third Year, ADS',
         skills: ['Artificial Intelligence & Machine Learning', 'Programming (Python, Java, etc.)', 'Data Science & Automation', 'UI/UX Fundamentals', 'Problem-Solving & Critical Thinking', 'Leadership', 'Communication', 'Creativity']
     },
 ];

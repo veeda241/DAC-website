@@ -1,6 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { ClubEvent, Task, ClubReport, Photo, TeamMember } from '../types';
-import { MOCK_EVENTS, MOCK_TEAM, MOCK_MENTORS } from '../constants';
+import { MOCK_EVENTS, MOCK_TEAM, MOCK_MENTORS, MOCK_PHOTOS } from '../constants';
 import { normalizeEventDate } from '../utils/eventDates';
 import { parseEventMetadata, serializeEventDescription } from '../utils/eventMetadata';
 
@@ -343,16 +343,16 @@ export const deleteReport = async (reportId: string): Promise<boolean> => {
 
 // Photos
 export const fetchPhotos = async (): Promise<Photo[]> => {
-  if (!supabase) return [];
+  if (!supabase) return MOCK_PHOTOS;
   const { data, error } = await supabase
     .from('photos')
     .select('*');
 
   if (error) {
     console.error('Error fetching photos:', error);
-    return [];
+    return MOCK_PHOTOS;
   }
-  return data || [];
+  return [...MOCK_PHOTOS, ...(data || [])];
 };
 
 export const createPhoto = async (photo: Omit<Photo, 'id'>): Promise<Photo | null> => {

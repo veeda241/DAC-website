@@ -20,13 +20,13 @@ DROP POLICY IF EXISTS "Public Read Access" ON public.team_members;
 CREATE POLICY "Public Read Access" ON public.team_members FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Admin Insert Access" ON public.team_members;
-CREATE POLICY "Admin Insert Access" ON public.team_members FOR INSERT TO authenticated WITH CHECK (true);
+CREATE POLICY "Admin Insert Access" ON public.team_members FOR INSERT WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Admin Update Access" ON public.team_members;
-CREATE POLICY "Admin Update Access" ON public.team_members FOR UPDATE TO authenticated USING (true) WITH CHECK (true);
+CREATE POLICY "Admin Update Access" ON public.team_members FOR UPDATE USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "Admin Delete Access" ON public.team_members;
-CREATE POLICY "Admin Delete Access" ON public.team_members FOR DELETE TO authenticated USING (true);
+CREATE POLICY "Admin Delete Access" ON public.team_members FOR DELETE USING (true);
 
 -- 4. Create the storage bucket (idempotent)
 insert into storage.buckets (id, name, public) 
@@ -42,5 +42,4 @@ using ( bucket_id = 'team-members' );
 DROP POLICY IF EXISTS "Admin Upload Access" ON storage.objects;
 create policy "Admin Upload Access" 
 on storage.objects for insert 
-to authenticated 
 with check ( bucket_id = 'team-members' );

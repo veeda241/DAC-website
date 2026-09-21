@@ -370,6 +370,29 @@ export const createPhoto = async (photo: Omit<Photo, 'id'>): Promise<Photo | nul
   return data;
 };
 
+export const uploadGalleryImage = async (file: File): Promise<string> => {
+  if (!supabase) throw new Error('Supabase not connected');
+
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+  const filePath = `${fileName}`; 
+
+  const { data, error } = await supabase.storage
+    .from('gallery')
+    .upload(filePath, file, { upsert: false });
+
+  if (error) {
+    console.error('Error uploading gallery image:', error);
+    throw error;
+  }
+
+  const { data: publicUrlData } = supabase.storage
+    .from('gallery')
+    .getPublicUrl(filePath);
+
+  return publicUrlData.publicUrl;
+};
+
 // Team Members
 const mapTeamMember = (row: any): TeamMember => ({
   id: row.id,

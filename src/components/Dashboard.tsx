@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ClubEvent, Task, TaskStatus, User, UserRole, ActivityLog, Notification, ClubReport, Photo, TeamMember } from '../types';
 import { generateEventDescription, generateTaskAnalysis } from '../services/geminiService';
-import { uploadTeamMemberImage } from '../services/supabaseService';
+import { uploadTeamMemberImage, uploadGalleryImage } from '../services/supabaseService';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { Plus, CheckCircle, Circle, Clock, Loader2, Sparkles, LogOut, Calendar, Layout, Search, BrainCircuit, X, Users, Activity, Filter, Bell, User as UserIcon, Settings, Save, Upload, Shield, Trash2, ChevronDown, FileText, Image as ImageIcon, PieChart as PieChartIcon, Download, Camera, Menu, Link as LinkIcon, Edit } from 'lucide-react';
 import { MASCOT_URL, LOGO_URL } from '../constants';
@@ -121,7 +121,9 @@ const Dashboard: React.FC<DashboardProps> = ({
   // Gallery Upload States
   const [photoCaption, setPhotoCaption] = useState('');
   const [photoEventId, setPhotoEventId] = useState('');
-  const [photoFiles, setPhotoFiles] = useState<string[]>([]);
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+  const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
 
   // Settings State
   const [settingsName, setSettingsName] = useState(user.name);
@@ -304,33 +306,56 @@ const Dashboard: React.FC<DashboardProps> = ({
   };
 
   // --- Gallery Upload Logic ---
-  const handleUploadPhoto = (e: React.FormEvent) => {
+  const handleUploadPhoto = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!photoCaption || !photoEventId) {
       alert("Please provide a caption and select an event.");
       return;
     }
 
-    const filesToUpload = photoFiles.length > 0 ? photoFiles : [`https://picsum.photos/seed/${Date.now()}/800/600`];
+    if (photoFiles.length === 0) {
+      alert("Please select at least one photo to upload.");
+      return;
+    }
 
-    filesToUpload.forEach((url, index) => {
-      const caption = filesToUpload.length > 1 ? `${photoCaption} ${index + 1}` : photoCaption;
-      onCreatePhoto({
-        url,
-        caption,
-        eventId: photoEventId
-      });
-    });
+    setIsUploadingPhoto(true);
 
-    // Reset
-    setPhotoCaption('');
-    setPhotoEventId('');
-    setPhotoFiles([]);
+    try {
+      for (let i = 0; i < photoFiles.length; i++) {
+        const file = photoFiles[i];
+        const caption = photoFiles.length > 1 ? `${photoCaption} ${i + 1}` : photoCaption;
+        
+        // Upload to storage bucket
+        const url = await uploadGalleryImage(file);
+        
+        // Save database record
+        await onCreatePhoto({
+          url,
+          caption,
+          eventId: photoEventId
+        });
+      }
+
+      // Reset
+      setPhotoCaption('');
+      setPhotoEventId('');
+      setPhotoFiles([]);
+      setPhotoPreviews([]);
+      alert('Photos uploaded successfully!');
+    } catch (error) {
+      console.error('Error uploading photos:', error);
+      alert('Failed to upload some photos. Check file sizes and permissions.');
+    } finally {
+      setIsUploadingPhoto(false);
+    }
   };
 
   const handlePhotoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       const files = Array.from(e.target.files);
+      setPhotoFiles(files);
+      
+      // Generate previews
       Promise.all(files.map(file => {
         return new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
@@ -339,7 +364,7 @@ const Dashboard: React.FC<DashboardProps> = ({
           reader.readAsDataURL(file);
         });
       })).then(results => {
-        setPhotoFiles(results);
+        setPhotoPreviews(results);
       });
     }
   };
@@ -1178,9 +1203,9 @@ const Dashboard: React.FC<DashboardProps> = ({
                         <input type="file" onChange={handlePhotoFileChange} accept="image/*" multiple className="w-full text-xs text-slate-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-purple-500/10 file:text-purple-500 hover:file:bg-purple-500/20 cursor-pointer" required />
                       </div>
 
-                      {photoFiles.length > 0 && (
+                      {photoPreviews.length > 0 && (
                         <div className="grid grid-cols-3 gap-2">
-                          {photoFiles.map((src, idx) => (
+                          {photoPreviews.map((src, idx) => (
                             <div key={idx} className="aspect-square rounded-lg overflow-hidden border border-slate-800">
                               <img src={src} alt="Preview" className="w-full h-full object-cover" />
                             </div>
@@ -1188,8 +1213,8 @@ const Dashboard: React.FC<DashboardProps> = ({
                         </div>
                       )}
 
-                      <button type="submit" className="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-lg transition-all hover:scale-[1.02] mt-2">
-                        Upload Photo
+                      <button type="submit" disabled={isUploadingPhoto} className="w-full bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white font-bold py-3 rounded-lg transition-all hover:scale-[1.02] mt-2">
+                        {isUploadingPhoto ? 'Uploading...' : 'Upload Photo'}
                       </button>
                     </form>
                   </div>

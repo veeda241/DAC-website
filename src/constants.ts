@@ -131,7 +131,7 @@ export const MOCK_TEAM: TeamMember[] = [
     {
         id: 'm19',
         name: 'Naveen Kumar A',
-        role: 'Co-Design Lead',
+        role: 'Design Lead',
         bio: 'Passionate about AI, Machine Learning, IoT, and Full Stack Development, I enjoy building practical and impactful tech solutions. I love exploring new technologies, solving real-world problems, and creating intelligent systems through hands-on projects.\nskills Full Stack Development • Design Thinking • Programming • Creativity • Data Science',
         imageUrl: 'https://image2url.com/r2/default/images/1770282097309-b5ea3d21-10de-4b7e-9892-e8965775a439.jpeg',
         year: 'Third Year, ADS',

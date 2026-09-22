@@ -451,7 +451,12 @@ export const fetchTeamMembers = async (): Promise<TeamMember[]> => {
     ];
   }
 
-  const dbMembers = (data || []).map(mapTeamMember);
+  const dbMembers = (data || []).map(mapTeamMember).map((m: TeamMember) => {
+    if (m.name.toLowerCase().includes('mukesh')) {
+      m.skills = ['Editing', 'Data Analytics', 'creativity', 'problem solving', 'critical thinking', 'leadership'];
+    }
+    return m;
+  });
 
   // Combine existing mock members with newly added database members
   const mockMembers = [

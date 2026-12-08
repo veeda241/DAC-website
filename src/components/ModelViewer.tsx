@@ -415,6 +415,24 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
     const initPitch = deg2rad(defaultRotationY);
     const camZ = Math.min(Math.max(defaultZoom, minZoomDistance), maxZoomDistance);
 
+    useEffect(() => {
+        return () => {
+            const canvas = rendererRef.current?.domElement;
+            if (canvas) {
+                canvas.removeEventListener('webglcontextlost', handleContextLostRef.current);
+                canvas.removeEventListener('webglcontextrestored', handleContextRestoredRef.current);
+            }
+        };
+    }, []);
+
+    const handleContextLostRef = useRef((e: Event) => {
+        e.preventDefault();
+    });
+
+    const handleContextRestoredRef = useRef(() => {
+        invalidate();
+    });
+
     const capture = () => {
         const g = rendererRef.current,
             s = sceneRef.current,
@@ -491,6 +509,8 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
                     cameraRef.current = camera;
                     gl.toneMapping = THREE.ACESFilmicToneMapping;
                     gl.outputColorSpace = THREE.SRGBColorSpace;
+                    gl.domElement.addEventListener('webglcontextlost', handleContextLostRef.current, false);
+                    gl.domElement.addEventListener('webglcontextrestored', handleContextRestoredRef.current, false);
                 }}
                 camera={{ fov: 50, position: [0, 0, camZ], near: 0.01, far: 100 }}
                 style={{ touchAction: 'pan-y pinch-zoom' }}

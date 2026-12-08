@@ -463,7 +463,7 @@
 /* ─── Mobile Responsive ─── */
 @media (max-width: 767px) {
     .qwalt-bubble {
-        bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
         right: 16px;
         width: 52px;
         height: 52px;
@@ -483,9 +483,9 @@
         right: 8px;
         width: auto;
         max-width: none;
-        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-        height: min(72dvh, 520px);
-        max-height: calc(100dvh - 96px - env(safe-area-inset-bottom, 0px));
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        height: min(76dvh, 540px);
+        max-height: calc(100dvh - 88px - env(safe-area-inset-bottom, 0px));
         border-radius: 18px;
     }
 

@@ -31,7 +31,7 @@ const GalleryPage: React.FC<GalleryPageProps> = ({ photos }) => {
     );
 
     return (
-        <div className={`relative w-full h-[calc(100dvh-8.75rem)] md:h-[calc(100dvh-6rem)] min-h-[440px] mt-[4.5rem] sm:mt-24 overflow-hidden ${isDark ? 'bg-transparent' : 'bg-[#f8fafc]'}`}>
+        <div className={`relative w-full h-[calc(100dvh-4.5rem)] sm:h-[calc(100dvh-6rem)] min-h-[440px] mt-[4.5rem] sm:mt-24 overflow-hidden ${isDark ? 'bg-transparent' : 'bg-[#f8fafc]'}`}>
             <InfiniteMenu
                 items={menuItems}
                 count={160}

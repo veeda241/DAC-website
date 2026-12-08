@@ -117,16 +117,20 @@ const ModelInner: React.FC<ModelInnerProps> = ({
         return null;
     }, [url, ext]);
 
-    const pivotW = useRef(new THREE.Vector3());
+    const pivotW = useRef(new THREE.Vector3(0, 0, 0));
     useLayoutEffect(() => {
         if (!content || !inner.current || !outer.current) return;
         const g = inner.current;
+        g.position.set(0, 0, 0);
+        g.rotation.set(0, 0, 0);
+        g.scale.setScalar(1);
         g.updateWorldMatrix(true, true);
 
         const sphere = new THREE.Box3().setFromObject(g).getBoundingSphere(new THREE.Sphere());
-        const s = 1 / (sphere.radius * 2);
-        g.position.set(-sphere.center.x, -sphere.center.y, -sphere.center.z);
+        const s = sphere.radius > 0 ? 1 / (sphere.radius * 2) : 1;
         g.scale.setScalar(s);
+        g.position.set(-sphere.center.x * s, -sphere.center.y * s, -sphere.center.z * s);
+        g.updateWorldMatrix(true, true);
 
         g.traverse((o: any) => {
             if (o.isMesh) {
@@ -135,15 +139,16 @@ const ModelInner: React.FC<ModelInnerProps> = ({
             }
         });
 
-        g.getWorldPosition(pivotW.current);
-        pivot.copy(pivotW.current);
+        pivotW.current.set(0, 0, 0);
+        pivot.set(0, 0, 0);
+        outer.current.position.set(0, 0, 0);
         outer.current.rotation.set(initPitch, initYaw, 0);
 
         if (autoFrame && (camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
             const persp = camera as THREE.PerspectiveCamera;
             const fitR = sphere.radius * s;
             const d = (fitR * 1.2) / Math.sin((persp.fov * Math.PI) / 180 / 2);
-            persp.position.set(pivotW.current.x, pivotW.current.y, pivotW.current.z + d);
+            persp.position.set(0, 0, d);
             persp.near = d / 10;
             persp.far = d * 10;
             persp.updateProjectionMatrix();
@@ -301,10 +306,11 @@ const ModelInner: React.FC<ModelInnerProps> = ({
         cHov.current.x += (tHov.current.x - cHov.current.x) * HOVER_EASE;
         cHov.current.y += (tHov.current.y - cHov.current.y) * HOVER_EASE;
 
-        const ndc = pivotW.current.clone().project(camera);
-        ndc.x += xOff + cPar.current.x;
-        ndc.y += yOff + cPar.current.y;
-        outer.current.position.copy(ndc.unproject(camera));
+        outer.current.position.set(
+            pivotW.current.x + (xOff + cPar.current.x) * 0.65,
+            pivotW.current.y + (yOff + cPar.current.y) * 0.65,
+            pivotW.current.z
+        );
 
         outer.current.rotation.x += cHov.current.x - phx;
         outer.current.rotation.y += cHov.current.y - phy;

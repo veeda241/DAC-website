@@ -2,83 +2,107 @@
 /*  QWALT CHATBOT - Premium Glassmorphism Design      */
 /* ═══════════════════════════════════════════════════ */
 
-/* Floating Bubble */
+/* Floating Launcher */
 .qwalt-bubble {
     position: fixed;
-    bottom: 28px;
-    right: 28px;
-    z-index: 9999;
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
+    bottom: 26px;
+    right: 26px;
+    z-index: 45;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border-radius: 18px;
     cursor: pointer;
-    background: linear-gradient(135deg, #001A30 0%, #9333ea 100%);
+    background: linear-gradient(145deg, rgba(17, 20, 38, 0.96) 0%, rgba(10, 12, 24, 0.98) 100%);
+    border: 1px solid rgba(167, 139, 250, 0.35);
     box-shadow:
-        0 4px 24px rgba(147, 51, 234, 0.45),
-        0 0 0 0 rgba(147, 51, 234, 0.4);
+        0 10px 28px rgba(0, 0, 0, 0.45),
+        0 0 24px rgba(124, 58, 237, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
-    animation: qwalt-pulse 2.5s ease-in-out infinite;
-    overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.2);
+    overflow: visible;
+    transition:
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        opacity 0.2s ease;
+    will-change: transform;
+}
+
+.qwalt-bubble::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 21px;
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.55), rgba(6, 182, 212, 0.45));
+    z-index: -1;
+    opacity: 0.45;
+    filter: blur(8px);
+    transition: opacity 0.25s ease;
+}
+
+.qwalt-bubble-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 28% 22%, rgba(124, 58, 237, 0.22), transparent 65%);
+}
+
+.qwalt-ai-svg {
+    display: block;
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .qwalt-bubble:hover {
-    transform: scale(1.12);
+    transform: translateY(-2px) scale(1.06);
+    border-color: rgba(34, 211, 238, 0.55);
     box-shadow:
-        0 6px 32px rgba(147, 51, 234, 0.6),
-        0 0 0 8px rgba(147, 51, 234, 0.15);
+        0 14px 34px rgba(0, 0, 0, 0.55),
+        0 0 28px rgba(124, 58, 237, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.24);
 }
 
-.qwalt-bubble img {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    object-fit: cover;
-    pointer-events: none;
+.qwalt-bubble:hover::before {
+    opacity: 0.85;
+}
+
+.qwalt-bubble:hover .qwalt-ai-svg {
+    transform: scale(1.08) rotate(8deg);
+}
+
+.qwalt-bubble:focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 4px;
 }
 
 .qwalt-bubble.open {
-    animation: none;
-    transform: scale(0);
+    transform: scale(0.7);
     opacity: 0;
     pointer-events: none;
-}
-
-@keyframes qwalt-pulse {
-
-    0%,
-    100% {
-        box-shadow:
-            0 4px 24px rgba(147, 51, 234, 0.45),
-            0 0 0 0 rgba(147, 51, 234, 0.4);
-    }
-
-    50% {
-        box-shadow:
-            0 4px 24px rgba(147, 51, 234, 0.45),
-            0 0 0 12px rgba(147, 51, 234, 0);
-    }
 }
 
 /* Unread badge */
 .qwalt-badge {
     position: absolute;
-    top: -2px;
-    right: -2px;
-    width: 18px;
-    height: 18px;
-    background: #9333ea;
+    top: -5px;
+    right: -5px;
+    width: 19px;
+    height: 19px;
+    background: linear-gradient(135deg, #7c3aed, #06b6d4);
     border-radius: 50%;
-    border: 2px solid #0f172a;
+    border: 2px solid #090b16;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 10px;
     font-weight: 700;
     color: white;
+    box-shadow: 0 2px 8px rgba(6, 182, 212, 0.45);
     animation: qwalt-badge-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -97,7 +121,7 @@
     position: fixed;
     bottom: 28px;
     right: 28px;
-    z-index: 10000;
+    z-index: 60;
     width: 380px;
     max-width: calc(100vw - 32px);
     height: 520px;
@@ -164,10 +188,14 @@
 .qwalt-header-avatar {
     width: 40px;
     height: 40px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid rgba(147, 51, 234, 0.5);
-    box-shadow: 0 0 12px rgba(147, 51, 234, 0.3);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: linear-gradient(145deg, rgba(17, 20, 38, 0.95) 0%, rgba(124, 58, 237, 0.25) 100%);
+    border: 1px solid rgba(167, 139, 250, 0.4);
+    box-shadow: 0 0 14px rgba(124, 58, 237, 0.3);
 }
 
 .qwalt-header-info {

@@ -1,7 +1,52 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './Chatbot.css';
 
-const QWALT_ICON = '/qwalt-mascot.png';
+const QwaltLogoMark: React.FC<{ size?: number }> = ({ size = 28 }) => (
+    <svg
+        width={size}
+        height={size}
+        viewBox="0 0 32 32"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="qwalt-ai-svg"
+        aria-hidden="true"
+    >
+        <defs>
+            <linearGradient id="qwalt-spark-grad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#e9d5ff" />
+                <stop offset="50%" stopColor="#a78bfa" />
+                <stop offset="100%" stopColor="#22d3ee" />
+            </linearGradient>
+            <linearGradient id="qwalt-ring-grad" x1="3" y1="29" x2="29" y2="3" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="#7c3aed" stopOpacity="0.9" />
+                <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.9" />
+            </linearGradient>
+        </defs>
+        {/* Subtle orbital halo */}
+        <circle
+            cx="16"
+            cy="16"
+            r="12.5"
+            stroke="url(#qwalt-ring-grad)"
+            strokeWidth="1.25"
+            strokeDasharray="46 10"
+            strokeLinecap="round"
+            opacity="0.7"
+        />
+        {/* Primary 4-point AI star */}
+        <path
+            d="M16 6.2C16.55 11.45 18.55 13.45 23.8 14C18.55 14.55 16.55 16.55 16 21.8C15.45 16.55 13.45 14.55 8.2 14C13.45 13.45 15.45 11.45 16 6.2Z"
+            fill="url(#qwalt-spark-grad)"
+        />
+        {/* Secondary AI accent spark */}
+        <path
+            d="M23.5 19.2C23.75 21.2 24.5 21.95 26.5 22.2C24.5 22.45 23.75 23.2 23.5 25.2C23.25 23.2 22.5 22.45 20.5 22.2C22.5 21.95 23.25 21.2 23.5 19.2Z"
+            fill="#67e8f9"
+        />
+        {/* Accent node */}
+        <circle cx="9.2" cy="21.5" r="1.4" fill="#c084fc" />
+    </svg>
+);
 
 interface Message {
     id: string;
@@ -116,22 +161,28 @@ const Chatbot: React.FC = () => {
 
     return (
         <>
-            {/* Floating Bubble */}
-            <div
+            {/* Floating Launcher Button */}
+            <button
+                type="button"
                 className={`qwalt-bubble ${isOpen ? 'open' : ''}`}
                 onClick={handleOpen}
-                title="Chat with Qwalt"
+                title="Chat with Qwalt AI"
+                aria-label="Open Qwalt AI assistant"
             >
-                <img src={QWALT_ICON} alt="Qwalt" decoding="async" />
-                {showBadge && <span className="qwalt-badge">1</span>}
-            </div>
+                <span className="qwalt-bubble-inner">
+                    <QwaltLogoMark size={30} />
+                </span>
+                {showBadge && <span className="qwalt-badge" aria-label="1 unread message">1</span>}
+            </button>
 
             {/* Chat Window */}
             {isOpen && (
                 <div className={`qwalt-window ${isClosing ? 'closing' : ''}`}>
                     {/* Header */}
                     <div className="qwalt-header">
-                        <img src={QWALT_ICON} alt="Qwalt" decoding="async" className="qwalt-header-avatar" />
+                        <div className="qwalt-header-avatar">
+                            <QwaltLogoMark size={24} />
+                        </div>
                         <div className="qwalt-header-info">
                             <div className="qwalt-header-name">Qwalt</div>
                             <div className="qwalt-header-status">DAC AI Assistant</div>

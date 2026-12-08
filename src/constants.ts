@@ -1,9 +1,16 @@
 
 import { ClubEvent, Task, TaskStatus, User, UserRole, TeamMember, Photo, ClubReport } from "./types";
-import arunmozhiImg from './assets/images/Arunmozhi.jpg';
+import arunmozhiImg from './assets/images/Arunmozhi.webp';
 import collegeLogoImg from './assets/images/images.png';
-import mascotImg from './assets/images/3d_mascot.png';
-import departmentLogoImg from './assets/images/Data analytics Club.png';
+import departmentLogoImg from './assets/images/dac-logo.webp';
+import maharishiImg from './assets/images/team/maharishi.webp';
+import shinoImg from './assets/images/team/shino.webp';
+import pratheekshaImg from './assets/images/team/pratheeksha.webp';
+import akshithaImg from './assets/images/team/akshitha.webp';
+import shreyaImg from './assets/images/team/shreya.webp';
+import mukeshImg from './assets/images/team/mukesh.webp';
+import kannanImg from './assets/images/team/kannan.webp';
+import veereshwarImg from './assets/images/team/veereshwar.webp';
 
 export const COLLEGE_LOGO_URL = collegeLogoImg;
 export const NEW_MASCOT_URL = 'https://img.freepik.com/premium-photo/3d-cartoon-owl-wearing-glasses-hoodie-white-background_1029473-1960.jpg';
@@ -209,17 +216,82 @@ export const MOCK_TEAM: TeamMember[] = [
         year: 'Third Year, ADS',
         skills: ['Artificial Intelligence & Machine Learning', 'Programming (Python, Java, etc.)', 'Data Science & Automation', 'UI/UX Fundamentals', 'Problem-Solving & Critical Thinking', 'Leadership', 'Communication', 'Creativity']
     },
+    {
+        id: 'm21',
+        name: 'Maharishi A',
+        role: 'Tech Co-Lead',
+        bio: 'An aspiring data science enthusiasts who likes to explore the stream of data , have deep interest in learning to train ml models , automate tasks using ai and develop solutions to unique problems. Highly motivated to learn new skills.',
+        imageUrl: maharishiImg,
+        year: 'Second Year, ADS',
+        skills: ['Data Analytics', 'Public Speaking', 'Critical Thinking', 'Vibe Coding', 'n8n']
+    },
+    {
+        id: 'm22',
+        name: 'Shino Anson',
+        role: 'Script Writer',
+        bio: 'I am an enthusiastic student passionate about public speaking, communication, and technology. I enjoy engaging with audiences, hosting events, and building confidence through speaking. I also have a keen interest in coding and problem-solving, especially Python and web development.',
+        imageUrl: shinoImg,
+        year: 'Second Year, ADS',
+        skills: ['Public Speaking', 'Communication', 'Presentation Skills', 'Leadership', 'Teamwork', 'Python', 'Coding', 'Problem-Solving']
+    },
+    {
+        id: 'm23',
+        name: 'Pratheeksha S',
+        role: 'Design Co-Lead',
+        bio: 'As a Design Co-Lead, I contribute to both the technical and creative aspects of our club. I enjoy transforming ideas into visually engaging digital designs, while also actively participating in technical initiatives. I continuously upskill myself across the fields I choose to pursue, with a constant drive to learn, improve, and deliver my best work. I believe in combining creativity, technical skills, and teamwork to create meaningful impact.',
+        imageUrl: pratheekshaImg,
+        year: 'Second Year, ADS',
+        skills: ['Data Analytics', 'Machine Learning', 'Creativity', 'Communication', 'Problem Solving']
+    },
+    {
+        id: 'm24',
+        name: 'Akshitha Shibhani S',
+        role: 'Script Writer',
+        bio: 'I’m Akshitha, a second-year AI and Data Science student. I enjoy hosting events, doing MC, interacting with people, and trying new things. I’m a confident and enthusiastic person who loves learning and taking up new opportunities.',
+        imageUrl: akshithaImg,
+        year: 'Second Year, ADS',
+        skills: ['Communication', 'Teamwork', 'Leadership', 'Creativity', 'Problem-Solving', 'Public Speaking', 'Time Management', 'Event Management', 'Adaptability', 'Critical Thinking', 'Collaboration', 'Decision-Making']
+    },
+    {
+        id: 'm25',
+        name: 'Shreya Singh',
+        role: 'Outreach Coordinator',
+        bio: "Someone who learns best by building, and takes that seriously. From training language models to deploying automation systems, every project has pushed me to grow technically and creatively. I pick up new concepts quickly, care about the quality of what I put out, and I'm always looking for meaningful challenges to take on.",
+        imageUrl: shreyaImg,
+        year: 'Second Year, ADS',
+        skills: ['Deep Learning', 'Agentic AI', 'Python', 'PyTorch', 'LLM Development', 'Workflow Automation', 'Problem-Solving', 'Creativity', 'Critical Thinking', 'Communication']
+    },
+    {
+        id: 'm26',
+        name: 'Mukesh S',
+        role: 'Social Media',
+        bio: 'An adaptable learner with a strong balance of technical knowledge and media production skills. I enjoy working across different aspects of team projects. I am passionate about collaborative problem-solving, continuous skill development, and delivering impactful outcomes for club initiatives.',
+        imageUrl: mukeshImg,
+        year: 'Second Year, ADS',
+        skills: ['Editing', 'Data Analytics', 'Creativity', 'Problem Solving', 'Critical Thinking', 'Leadership']
+    },
+    {
+        id: 'm27',
+        name: 'Kannan',
+        role: 'Event Organizer',
+        bio: 'Aspiring Data Science enthusiast passionate about exploring data, training ML models, automating tasks with AI, and solving real-world problems. Highly motivated to learn new technologies and continuously improve my skills.\nInterested in turning ideas into practical, data-driven solutions that create real impact.',
+        imageUrl: kannanImg,
+        year: 'Second Year, ADS',
+        skills: ['Data Analytics', 'Critical Thinking', 'Vibe Coding', 'Problem Solving']
+    },
+    {
+        id: 'm28',
+        name: 'Veereshwar S',
+        role: 'Dataset Manager',
+        bio: 'An enthusiastic AI and Data Science learner passionate about transforming data into meaningful insights and building intelligent solutions. Interested in machine learning, AI-driven automation, and solving real-world challenges through technology. Always eager to explore emerging tools, strengthen technical skills, and take on new opportunities for learning and innovation.',
+        imageUrl: veereshwarImg,
+        year: 'Second Year, ADS',
+        skills: ['Python', 'Machine Learning', 'Artificial Intelligence', 'Data Analysis', 'SQL', 'React.js', 'JavaScript', 'REST APIs', 'Data Visualization', 'AI Automation']
+    },
 ];
 
 
-export const MOCK_PHOTOS: Photo[] = [
-    { id: 'p1', url: 'https://picsum.photos/id/1/600/400', caption: 'Coding late into the night', eventId: 'e3' },
-    { id: 'p2', url: 'https://picsum.photos/id/201/600/800', caption: 'Winner presentation', eventId: 'e3' },
-    { id: 'p3', url: 'https://picsum.photos/id/101/800/600', caption: 'Networking session', eventId: 'e4' },
-    { id: 'p4', url: 'https://picsum.photos/id/2/600/400', caption: 'Workshop brainstorming', eventId: 'e2' },
-    { id: 'p5', url: 'https://picsum.photos/id/3/600/800', caption: 'Keynote Speaker', eventId: 'e1' },
-    { id: 'p6', url: 'https://picsum.photos/id/4/800/600', caption: 'Team lunch', eventId: 'e1' },
-];
+export const MOCK_PHOTOS: Photo[] = [];
 
 
 

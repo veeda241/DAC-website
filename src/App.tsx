@@ -1,14 +1,35 @@
-import React, { useState, useEffect } from 'react';
-import { supabase, fetchEvents, createEvent, updateEvent, fetchTasks, createTask, fetchReports, createReport, fetchPhotos, createPhoto, updateTaskStatus, fetchTeamMembers, createTeamMember, updateTeamMember, deleteTeamMember, reorderTeamMembers } from './services/supabaseService';
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import {
+    supabase,
+    fetchEvents,
+    createEvent,
+    updateEvent,
+    fetchTasks,
+    createTask,
+    fetchReports,
+    fetchReportsMetadata,
+    createReport,
+    updateReport,
+    deleteReport,
+    fetchPhotos,
+    createPhoto,
+    updateTaskStatus,
+    fetchTeamMembers,
+    createTeamMember,
+    updateTeamMember,
+    deleteTeamMember,
+    reorderTeamMembers
+} from './services/supabaseService';
 import LandingPage from './components/LandingPage';
-import Dashboard from './components/Dashboard';
-import Auth from './components/Auth';
-import { User, ClubEvent, Task, ActivityLog, Notification, UserRole, ClubReport, Photo, TaskStatus, TeamMember } from './types';
-import { MOCK_USERS, MOCK_REPORTS } from './constants';
 import LoadingScreen from './components/LoadingScreen';
-import Chatbot from './components/Chatbot';
-import Iridescence from './components/Iridescence';
+import { User, ClubEvent, Task, ActivityLog, Notification, UserRole, ClubReport, Photo, TaskStatus, TeamMember, PageView } from './types';
+import { MOCK_USERS, MOCK_REPORTS } from './constants';
 import { ThemeProvider } from './contexts/ThemeContext';
+
+const Dashboard = lazy(() => import('./components/Dashboard'));
+const Auth = lazy(() => import('./components/Auth'));
+const Chatbot = lazy(() => import('./components/Chatbot'));
+const Iridescence = lazy(() => import('./components/Iridescence'));
 
 const App: React.FC = () => {
     // Global State
@@ -28,28 +49,71 @@ const App: React.FC = () => {
     const [activityLog, setActivityLog] = useState<ActivityLog[]>([]);
     const [notifications, setNotifications] = useState<Notification[]>([]);
 
-    // Loading State
-    const [isLoading, setIsLoading] = useState(true);
-    const [isAppReady, setIsAppReady] = useState(false); // New state to delay background rendering
+    const usersLoadedRef = useRef(false);
+    const tasksLoadedRef = useRef(false);
+    const photosLoadedRef = useRef(false);
+    const reportsLoadedRef = useRef<'none' | 'meta' | 'full'>('none');
 
-    // Delay background rendering to allow video to start smoothly
+    // Show intro loading video on page load
+    const [isLoading, setIsLoading] = useState(true);
+
+    // Defer mounting non-critical overlays slightly until idle so hero paints first
+    const [mountIdleWidgets, setMountIdleWidgets] = useState(false);
     useEffect(() => {
-        const timer = setTimeout(() => {
-            setIsAppReady(true);
-        }, 800);
+        const w = window as any;
+        if (typeof w.requestIdleCallback === 'function') {
+            const id = w.requestIdleCallback(() => setMountIdleWidgets(true), { timeout: 1200 });
+            return () => w.cancelIdleCallback?.(id);
+        }
+        const timer = setTimeout(() => setMountIdleWidgets(true), 400);
         return () => clearTimeout(timer);
     }, []);
 
-    // Fetch data from Supabase on component mount
+    // Fetch lightweight initial public data in parallel; defer multi-MB photos/reports until needed
     useEffect(() => {
-        const loadData = async () => {
-            // Users - Merge MOCK_USERS with Supabase users to ensure admin account is always available
-            if (supabase) {
-                const { data: userData, error: userError } = await supabase
-                    .from('users')
-                    .select('*');
+        fetchEvents().then(setEvents).catch(err => console.error('Failed to load events:', err));
+        fetchTeamMembers().then(setTeamMembers).catch(err => console.error('Failed to load team members:', err));
+    }, []);
+
+    const ensurePhotosLoaded = useCallback(() => {
+        if (photosLoadedRef.current) return;
+        photosLoadedRef.current = true;
+        fetchPhotos().then(setPhotos).catch(err => console.error('Failed to load photos:', err));
+    }, []);
+
+    const ensureReportsLoaded = useCallback((full = false) => {
+        if (full && reportsLoadedRef.current === 'full') return;
+        if (!full && reportsLoadedRef.current !== 'none') return;
+        reportsLoadedRef.current = full ? 'full' : 'meta';
+        const fetcher = full ? fetchReports : fetchReportsMetadata;
+        fetcher()
+            .then(reportsData => {
+                if (reportsData.length > 0) {
+                    setReports(reportsData);
+                } else {
+                    setReports([...MOCK_REPORTS]);
+                }
+            })
+            .catch(err => console.error('Failed to load reports:', err));
+    }, []);
+
+    const handleLandingPageChange = useCallback((page: PageView) => {
+        if (page === 'events' || page === 'photos') {
+            ensurePhotosLoaded();
+        } else if (page === 'reports') {
+            ensureReportsLoaded(false);
+        }
+    }, [ensurePhotosLoaded, ensureReportsLoaded]);
+
+    // Lazy-fetch users only when Auth modal opens or user logs in
+    useEffect(() => {
+        if ((!showAuthModal && !currentUser) || usersLoadedRef.current || !supabase) return;
+        usersLoadedRef.current = true;
+        supabase
+            .from('users')
+            .select('*')
+            .then(({ data: userData, error: userError }) => {
                 if (!userError && userData) {
-                    // Merge MOCK_USERS with fetched users, avoiding duplicates by email
                     const mergedUsers = [...MOCK_USERS];
                     (userData as User[]).forEach(dbUser => {
                         if (!mergedUsers.some(mockUser => mockUser.email.toLowerCase() === dbUser.email.toLowerCase())) {
@@ -58,37 +122,19 @@ const App: React.FC = () => {
                     });
                     setUsers(mergedUsers);
                 }
-            }
+            });
+    }, [showAuthModal, currentUser]);
 
-            // Events - Load from Supabase only
-            const eventsData = await fetchEvents();
-            setEvents(eventsData);
-
-            // Tasks
-            const tasksData = await fetchTasks();
-            setTasks(tasksData);
-
-            // Reports - Fetch from Supabase
-            const reportsData = await fetchReports();
-            if (reportsData.length > 0) {
-                // If we have DB data, use ONLY DB data to prevent "zombie" mock reports from reappearing
-                // and to avoid duplication when a mock report is edited (and thus becomes a new DB record).
-                setReports(reportsData);
-            } else {
-                setReports([...MOCK_REPORTS]);
-            }
-
-            // Photos
-            const photosData = await fetchPhotos();
-            setPhotos(photosData);
-
-            // Team Members
-            const teamMembersData = await fetchTeamMembers();
-            setTeamMembers(teamMembersData);
-        };
-
-        loadData();
-    }, []);
+    // Lazy-fetch tasks, full reports, and photos only after login (Dashboard)
+    useEffect(() => {
+        if (!currentUser) return;
+        if (!tasksLoadedRef.current) {
+            tasksLoadedRef.current = true;
+            fetchTasks().then(setTasks).catch(err => console.error('Failed to load tasks:', err));
+        }
+        ensurePhotosLoaded();
+        ensureReportsLoaded(true);
+    }, [currentUser, ensurePhotosLoaded, ensureReportsLoaded]);
 
     const handleLogin = (user: User) => {
         setCurrentUser(user);
@@ -265,8 +311,6 @@ const App: React.FC = () => {
         const isMockReport = updatedReport.id.length < 20; // UUIDs are 36 chars
 
         if (isMockReport) {
-            console.log("Editing a mock report, creating new entry in DB...");
-            const { createReport } = await import('./services/supabaseService');
             // Remove the mock ID so Supabase/Service generates a new one or handles it
             const { id, ...reportData } = updatedReport;
             const newReport = await createReport(reportData);
@@ -281,7 +325,6 @@ const App: React.FC = () => {
             }
         } else {
             // It's a real report, update it
-            const { updateReport } = await import('./services/supabaseService');
             const result = await updateReport(updatedReport);
             if (result) {
                 addActivity('Updated Report', updatedReport.title);
@@ -357,7 +400,6 @@ const App: React.FC = () => {
     };
 
     const handleDeleteReport = async (reportId: string) => {
-        const { deleteReport } = await import('./services/supabaseService');
         const success = await deleteReport(reportId);
         if (success) {
             setReports(prev => prev.filter(r => r.id !== reportId));
@@ -434,36 +476,44 @@ const App: React.FC = () => {
     return (
         <ThemeProvider>
         <>
-            <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: -1, pointerEvents: 'none' }}>
-                <Iridescence
-                  color={[0.05, 0.1, 0.25]}
-                  mouseReact={true}
-                  amplitude={0.1}
-                  speed={1}
-                />
-            </div>
-            {/* Main Content Rendered Always (behind loading screen) - Delayed to prevent lag */}
-            {isAppReady && (
-                !currentUser ? (
-                    <>
-                        <LandingPage
-                            events={events}
-                            reports={reports}
-                            photos={photos}
-                            teamMembers={teamMembers}
-                            onLoginClick={() => { setAuthMode('login'); setShowAuthModal(true); }}
-                            onRegisterClick={() => { setAuthMode('register'); setShowAuthModal(true); }}
+            {mountIdleWidgets && (
+                <Suspense fallback={null}>
+                    <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: -1, pointerEvents: 'none' }}>
+                        <Iridescence
+                          color={[0.05, 0.1, 0.25]}
+                          mouseReact={true}
+                          amplitude={0.1}
+                          speed={1}
                         />
-                        {showAuthModal && (
+                    </div>
+                </Suspense>
+            )}
+            {/* Main Content Rendered Immediately */}
+            {!currentUser ? (
+                <>
+                    <LandingPage
+                        events={events}
+                        reports={reports}
+                        photos={photos}
+                        teamMembers={teamMembers}
+                        onLoginClick={() => { setAuthMode('login'); setShowAuthModal(true); }}
+                        onRegisterClick={() => { setAuthMode('register'); setShowAuthModal(true); }}
+                        onPageChange={handleLandingPageChange}
+                    />
+                    {showAuthModal && (
+                        <Suspense fallback={null}>
                             <Auth
                                 users={users}
                                 onLogin={handleLogin}
                                 onRegister={handleRegister}
                                 onCancel={() => setShowAuthModal(false)}
+                                initialMode={authMode}
                             />
-                        )}
-                    </>
-                ) : (
+                        </Suspense>
+                    )}
+                </>
+            ) : (
+                <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-slate-400">Loading dashboard...</div>}>
                     <Dashboard
                         user={currentUser}
                         users={users}
@@ -499,11 +549,15 @@ const App: React.FC = () => {
                         onDeleteTeamMember={handleDeleteTeamMember}
                         onReorderTeamMember={handleReorderTeamMember}
                     />
-                )
+                </Suspense>
             )}
 
-            {/* Qwalt Chatbot - Available on all pages */}
-            {isAppReady && <Chatbot />}
+            {/* Qwalt Chatbot - Deferred until idle */}
+            {mountIdleWidgets && (
+                <Suspense fallback={null}>
+                    <Chatbot />
+                </Suspense>
+            )}
 
             {/* Loading Screen Overlay */}
             {isLoading && (

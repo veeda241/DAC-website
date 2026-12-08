@@ -62,15 +62,17 @@ export default function Iridescence({ color = [1, 1, 1], speed = 1.0, amplitude 
   useEffect(() => {
     if (!ctnDom.current) return;
     const ctn = ctnDom.current;
-    const renderer = new Renderer();
+    // Half-res DPR for soft ambient shader cuts GPU fragment load by 75% while keeping full viewport CSS size
+    const renderer = new Renderer({ dpr: 0.5, alpha: false });
     const gl = renderer.gl;
-    gl.clearColor(1, 1, 1, 0); // Setting clear color to transparent just in case.
+    gl.clearColor(1, 1, 1, 0);
 
     let program: any;
 
     function resize() {
-      const scale = 1;
-      renderer.setSize(ctn.offsetWidth * scale, ctn.offsetHeight * scale);
+      renderer.setSize(Math.max(1, ctn.offsetWidth), Math.max(1, ctn.offsetHeight));
+      gl.canvas.style.width = '100%';
+      gl.canvas.style.height = '100%';
       if (program) {
         program.uniforms.uResolution.value = new Color(
           gl.canvas.width,
@@ -99,13 +101,33 @@ export default function Iridescence({ color = [1, 1, 1], speed = 1.0, amplitude 
     });
 
     const mesh = new Mesh(gl, { geometry, program });
-    let animateId: number;
+    let animateId: number | null = null;
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     function update(t: number) {
-      animateId = requestAnimationFrame(update);
+      if (document.hidden) {
+        animateId = null;
+        return;
+      }
       program.uniforms.uTime.value = t * 0.001;
       renderer.render({ scene: mesh });
+      if (!prefersReducedMotion) {
+        animateId = requestAnimationFrame(update);
+      }
     }
+
+    function handleVisibilityChange() {
+      if (document.hidden) {
+        if (animateId !== null) {
+          cancelAnimationFrame(animateId);
+          animateId = null;
+        }
+      } else if (animateId === null && !prefersReducedMotion) {
+        animateId = requestAnimationFrame(update);
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     animateId = requestAnimationFrame(update);
     ctn.appendChild(gl.canvas);
 
@@ -122,12 +144,15 @@ export default function Iridescence({ color = [1, 1, 1], speed = 1.0, amplitude 
     }
 
     return () => {
-      cancelAnimationFrame(animateId);
+      if (animateId !== null) cancelAnimationFrame(animateId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('resize', resize);
       if (mouseReact) {
         ctn.removeEventListener('mousemove', handleMouseMove);
       }
-      ctn.removeChild(gl.canvas);
+      if (gl.canvas.parentNode === ctn) {
+        ctn.removeChild(gl.canvas);
+      }
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
   }, [color, speed, amplitude, mouseReact]);

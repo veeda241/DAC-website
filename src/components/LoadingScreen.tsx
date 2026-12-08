@@ -1,8 +1,4 @@
-
-import React, { useEffect } from 'react';
-import gsap from 'gsap';
-// We import the video to ensure bundler picks it up. 
-// If TypeScript complains, we can declare a module or use require, or just ignore.
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 // @ts-ignore
 import loadingVideo from '../assets/video/loading-screen.mp4';
 
@@ -11,57 +7,100 @@ interface LoadingScreenProps {
 }
 
 const LoadingScreen: React.FC<LoadingScreenProps> = ({ onFinished }) => {
-    const containerRef = React.useRef<HTMLDivElement>(null);
+    const [isFading, setIsFading] = useState(false);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const hasStartedPlayingRef = useRef(false);
+    const finishedRef = useRef(false);
 
-    // Safety timeout in case video doesn't load or play
     useEffect(() => {
-        const timer = setTimeout(() => {
-            handleVideoEnd();
-        }, 11000); // Increased slightly to account for fade
-        return () => clearTimeout(timer);
+        videoRef.current?.play().catch(() => {
+            // Autoplay blocked or interrupted; safety timer or user click will dismiss
+        });
     }, []);
 
-    const handleVideoEnd = () => {
-        if (containerRef.current) {
-            gsap.to(containerRef.current, {
-                opacity: 0,
-                duration: 1,
-                ease: "power2.inOut",
-                onComplete: () => {
-                    onFinished();
-                }
-            });
-        } else {
+    const handleVideoEnd = useCallback(() => {
+        if (finishedRef.current) return;
+        finishedRef.current = true;
+        setIsFading(true);
+        setTimeout(() => {
             onFinished();
-        }
-    };
+        }, 500);
+    }, [onFinished]);
+
+    useEffect(() => {
+        // If video doesn't begin playing after 5s (e.g. broken network), dismiss so site isn't blocked
+        const stallTimer = setTimeout(() => {
+            if (!hasStartedPlayingRef.current) {
+                handleVideoEnd();
+            }
+        }, 5000);
+
+        // Hard safety cap
+        const maxTimer = setTimeout(() => {
+            handleVideoEnd();
+        }, 10500);
+
+        const onKeyDown = (e: KeyboardEvent) => {
+            if (e.key === 'Escape' || e.key === ' ') {
+                handleVideoEnd();
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+
+        return () => {
+            clearTimeout(stallTimer);
+            clearTimeout(maxTimer);
+            window.removeEventListener('keydown', onKeyDown);
+        };
+    }, [handleVideoEnd]);
 
     return (
-        <div ref={containerRef} style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100vw',
-            height: '100vh',
-            zIndex: 99999,
-            backgroundColor: '#000',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            overflow: 'hidden'
-        }}>
+        <div
+            onClick={handleVideoEnd}
+            style={{
+                position: 'fixed',
+                top: 0,
+                left: 0,
+                width: '100vw',
+                height: '100vh',
+                zIndex: 99999,
+                backgroundColor: '#000',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden',
+                opacity: isFading ? 0 : 1,
+                transition: 'opacity 0.5s ease-in-out',
+                pointerEvents: isFading ? 'none' : 'auto',
+                cursor: 'pointer',
+            }}
+        >
             <video
+                ref={videoRef}
                 src={loadingVideo}
                 autoPlay
                 muted
                 playsInline
+                preload="auto"
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                onPlaying={() => {
+                    hasStartedPlayingRef.current = true;
+                }}
                 onEnded={handleVideoEnd}
-                onError={(e) => {
-                    console.error("Video failed to load", e);
+                onError={() => {
                     handleVideoEnd();
                 }}
             />
+            <button
+                type="button"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    handleVideoEnd();
+                }}
+                className="absolute bottom-6 right-6 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white text-xs font-semibold tracking-wider uppercase transition-colors"
+            >
+                Skip Intro
+            </button>
         </div>
     );
 };

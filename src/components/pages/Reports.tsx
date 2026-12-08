@@ -2,6 +2,7 @@ import React from 'react';
 import { FileText, ExternalLink, FileBarChart } from 'lucide-react';
 import { ClubReport } from '../../types';
 import { downloadAsPDF } from '../../utils/pdfGenerator';
+import { fetchReportFileUrl } from '../../services/supabaseService';
 import DownloadButton from '../DownloadButton';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -12,12 +13,19 @@ interface ReportsProps {
 const Reports: React.FC<ReportsProps> = ({ reports }) => {
     const { isDark } = useTheme();
 
-    const handleDownload = (report: ClubReport) => {
-        if (report.fileUrl && report.fileUrl !== '#') {
-            if (report.fileUrl.startsWith('data:application/pdf')) {
+    const resolveFileUrl = async (report: ClubReport): Promise<string> => {
+        if (report.fileUrl) return report.fileUrl;
+        if (report.id.length < 20) return '#';
+        return await fetchReportFileUrl(report.id);
+    };
+
+    const handleDownload = async (report: ClubReport) => {
+        const fileUrl = await resolveFileUrl(report);
+        if (fileUrl && fileUrl !== '#') {
+            if (fileUrl.startsWith('data:application/pdf')) {
                 // Convert data URI to Blob to bypass browser URL length limits
                 try {
-                    const base64Parts = report.fileUrl.split(',');
+                    const base64Parts = fileUrl.split(',');
                     const byteString = atob(base64Parts[1]);
                     const ab = new ArrayBuffer(byteString.length);
                     const ia = new Uint8Array(ab);
@@ -43,7 +51,7 @@ const Reports: React.FC<ReportsProps> = ({ reports }) => {
 
             // Fallback for regular URLs or if Blob fails
             const link = document.createElement('a');
-            link.href = report.fileUrl;
+            link.href = fileUrl;
             link.download = report.title.replace(/\s+/g, '_') + '.pdf';
             document.body.appendChild(link);
             link.click();
@@ -53,19 +61,20 @@ const Reports: React.FC<ReportsProps> = ({ reports }) => {
         }
     };
 
-    const handlePreview = (e: React.MouseEvent, report: ClubReport) => {
+    const handlePreview = async (e: React.MouseEvent, report: ClubReport) => {
         e.preventDefault();
+        const fileUrl = await resolveFileUrl(report);
 
-        if (!report.fileUrl || report.fileUrl === '#') {
-            handleDownload(report); // Fallback if no file, generate simple PDF
+        if (!fileUrl || fileUrl === '#') {
+            handleDownload({ ...report, fileUrl }); // Fallback if no file, generate simple PDF
             return;
         }
 
         // Modern browsers block opening base64 data URIs directly in new tabs for security reasons.
         // We bypass this by converting the data URI to a Blob and creating an Object URL.
-        if (report.fileUrl.startsWith('data:application/pdf')) {
+        if (fileUrl.startsWith('data:application/pdf')) {
             try {
-                const base64Parts = report.fileUrl.split(',');
+                const base64Parts = fileUrl.split(',');
                 const byteString = atob(base64Parts[1]);
                 const ab = new ArrayBuffer(byteString.length);
                 const ia = new Uint8Array(ab);
@@ -81,11 +90,11 @@ const Reports: React.FC<ReportsProps> = ({ reports }) => {
                 setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
             } catch (err) {
                 console.error("Failed to parse base64 PDF for preview", err);
-                window.open(report.fileUrl, '_blank'); // fallback
+                window.open(fileUrl, '_blank'); // fallback
             }
         } else {
             // If it's a regular url (like s3 bucket link), just open it
-            window.open(report.fileUrl, '_blank');
+            window.open(fileUrl, '_blank');
         }
     };
 
@@ -109,7 +118,7 @@ const Reports: React.FC<ReportsProps> = ({ reports }) => {
                                 onClick={(e) => handlePreview(e, report)}
                             >
                                 <div className={`h-48 relative overflow-hidden border-b ${isDark ? 'bg-slate-900 border-white/5' : 'bg-slate-100 border-black/5'}`}>
-                                    <img src={report.thumbnailUrl} alt={report.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100" />
+                                    <img src={report.thumbnailUrl} alt={report.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100" />
                                     <div className={`absolute inset-0 bg-gradient-to-t via-transparent to-transparent ${isDark ? 'from-[#0A0A0C]' : 'from-white'}`}></div>
                                     <div className={`absolute inset-0 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center ${isDark ? 'bg-black/40' : 'bg-white/40'}`}>
                                         <div

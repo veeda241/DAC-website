@@ -1,10 +1,12 @@
 /* eslint-disable react-hooks/rules-of-hooks */
 /* eslint-disable react/no-unknown-property */
-import { Suspense, useRef, useLayoutEffect, useEffect, useMemo } from 'react';
+import { Suspense, useRef, useLayoutEffect, useEffect, useMemo, useState } from 'react';
 import { Canvas, useFrame, useLoader, useThree, invalidate } from '@react-three/fiber';
-import { OrbitControls, useGLTF, useFBX, useProgress, Html, Environment, ContactShadows } from '@react-three/drei';
+import { OrbitControls, useGLTF, useFBX, useProgress, Html, Environment, Lightformer, ContactShadows } from '@react-three/drei';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import * as THREE from 'three';
+
+const DRACO_PATH = '/draco/';
 
 const isTouch = typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
 const deg2rad = (d: number) => (d * Math.PI) / 180;
@@ -108,7 +110,7 @@ const ModelInner: React.FC<ModelInnerProps> = ({
 
     const ext = useMemo(() => url.split('.').pop()?.toLowerCase() || '', [url]);
     const content = useMemo(() => {
-        if (ext === 'glb' || ext === 'gltf') return useGLTF(url).scene.clone();
+        if (ext === 'glb' || ext === 'gltf') return useGLTF(url, DRACO_PATH).scene.clone();
         if (ext === 'fbx') return useFBX(url).clone();
         if (ext === 'obj') return useLoader(OBJLoader, url).clone();
         console.error('Unsupported format:', ext);
@@ -130,11 +132,6 @@ const ModelInner: React.FC<ModelInnerProps> = ({
             if (o.isMesh) {
                 o.castShadow = true;
                 o.receiveShadow = true;
-                if (fadeIn) {
-                    o.userData.wasTransparent = o.material.transparent;
-                    o.material.transparent = true;
-                    o.material.opacity = 0;
-                }
             }
         });
 
@@ -152,28 +149,8 @@ const ModelInner: React.FC<ModelInnerProps> = ({
             persp.updateProjectionMatrix();
         }
 
-        if (fadeIn) {
-            let t = 0;
-            const id = setInterval(() => {
-                t += 0.05;
-                const v = Math.min(t, 1);
-                g.traverse((o: any) => {
-                    if (o.isMesh) o.material.opacity = v;
-                });
-                invalidate();
-                if (v === 1) {
-                    clearInterval(id);
-                    g.traverse((o: any) => {
-                        if (o.isMesh && !o.userData.wasTransparent) {
-                            o.material.transparent = false;
-                            o.material.needsUpdate = true;
-                        }
-                    });
-                    onLoaded?.();
-                }
-            }, 16);
-            return () => clearInterval(id);
-        } else onLoaded?.();
+        invalidate();
+        onLoaded?.();
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [content]);
 
@@ -421,7 +398,13 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
     autoRotateSpeed = 0.35,
     onModelLoaded
 }) => {
-    useEffect(() => void useGLTF.preload(url), [url]);
+    const [isModelReady, setIsModelReady] = useState(!fadeIn);
+    useEffect(() => {
+        const ext = url.split('.').pop()?.toLowerCase();
+        if (ext === 'glb' || ext === 'gltf') {
+            useGLTF.preload(url, DRACO_PATH);
+        }
+    }, [url]);
     const pivot = useRef(new THREE.Vector3()).current;
     const contactRef = useRef<any>(null);
     const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
@@ -464,7 +447,9 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
                 width,
                 height,
                 touchAction: 'pan-y pinch-zoom',
-                position: 'relative'
+                position: 'relative',
+                opacity: isModelReady ? 1 : 0,
+                transition: fadeIn ? 'opacity 0.5s ease-out' : undefined,
             }}
         >
             {showScreenshotButton && (
@@ -492,8 +477,14 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
 
             <Canvas
                 shadows
+                dpr={[1, 1.5]}
                 frameloop="demand"
-                gl={{ preserveDrawingBuffer: true, alpha: true, antialias: true }}
+                gl={{
+                    preserveDrawingBuffer: showScreenshotButton,
+                    alpha: true,
+                    antialias: true,
+                    powerPreference: 'high-performance'
+                }}
                 onCreated={({ gl, scene, camera }) => {
                     rendererRef.current = gl;
                     sceneRef.current = scene;
@@ -504,14 +495,20 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
                 camera={{ fov: 50, position: [0, 0, camZ], near: 0.01, far: 100 }}
                 style={{ touchAction: 'pan-y pinch-zoom' }}
             >
-                {environmentPreset !== 'none' && <Environment preset={environmentPreset} background={false} />}
+                {environmentPreset !== 'none' && (
+                    <Environment resolution={64} frames={1}>
+                        <Lightformer intensity={1.4} position={[0, 5, -5]} scale={[10, 5, 1]} color="#ffffff" />
+                        <Lightformer intensity={0.8} position={[-5, 2, 5]} scale={[6, 6, 1]} color="#c4b5fd" />
+                        <Lightformer intensity={0.8} position={[5, 0, 5]} scale={[6, 6, 1]} color="#93c5fd" />
+                    </Environment>
+                )}
 
                 <ambientLight intensity={ambientIntensity} />
                 <directionalLight position={[5, 5, 5]} intensity={keyLightIntensity} castShadow />
                 <directionalLight position={[-5, 2, 5]} intensity={fillLightIntensity} />
                 <directionalLight position={[0, 4, -5]} intensity={rimLightIntensity} />
 
-                <ContactShadows ref={contactRef} position={[0, -0.5, 0]} opacity={0.35} scale={10} blur={2} />
+                <ContactShadows ref={contactRef} frames={1} resolution={256} position={[0, -0.5, 0]} opacity={0.35} scale={10} blur={2} />
 
                 <Suspense fallback={<Loader placeholderSrc={placeholderSrc} />}>
                     <ModelInner
@@ -531,7 +528,10 @@ const ModelViewer: React.FC<ModelViewerProps> = ({
                         fadeIn={fadeIn}
                         autoRotate={autoRotate}
                         autoRotateSpeed={autoRotateSpeed}
-                        onLoaded={onModelLoaded}
+                        onLoaded={() => {
+                            setIsModelReady(true);
+                            onModelLoaded?.();
+                        }}
                     />
                 </Suspense>
 

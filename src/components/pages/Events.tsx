@@ -56,7 +56,7 @@ const Events: React.FC<EventsProps> = ({ events, photos, onLoginClick, onRegiste
                                 onClick={() => setSelectedEvent(event)}
                             >
                                 <div className="md:w-2/5 h-64 md:h-auto relative overflow-hidden">
-                                    <img src={event.imageUrl} alt={event.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                                    <img src={event.imageUrl} alt={event.title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
                                     <div className={`absolute inset-0 to-transparent opacity-60 md:opacity-0 bg-gradient-to-t md:bg-gradient-to-r ${isDark ? 'from-[#0F0F11]' : 'from-white'}`}></div>
                                     <div className={`absolute top-4 left-4 backdrop-blur-md px-4 py-2 rounded-xl text-sm font-bold border text-purple-500 shadow-lg ${isDark ? 'bg-black/50 border-white/10' : 'bg-white/80 border-purple-500/20'}`}>
                                         {formatEventDate(event.date)}
@@ -110,7 +110,7 @@ const Events: React.FC<EventsProps> = ({ events, photos, onLoginClick, onRegiste
                         >
                             <div className="h-56 relative overflow-hidden">
                                 <div className="absolute inset-0 bg-slate-900/20 z-10 group-hover:bg-transparent transition-colors duration-500"></div>
-                                <img src={event.imageUrl} alt={event.title} className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 grayscale group-hover:grayscale-0" />
+                                <img src={event.imageUrl} alt={event.title} loading="lazy" decoding="async" className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700 grayscale group-hover:grayscale-0" />
 
                                 {getEventPhotos(event.id).length > 0 && (
                                     <div className="absolute top-4 right-4 z-20 bg-black/50 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-white flex items-center gap-1 border border-white/10">
@@ -236,6 +236,8 @@ const Events: React.FC<EventsProps> = ({ events, photos, onLoginClick, onRegiste
                                                     <img
                                                         src={photo.url}
                                                         alt={photo.caption}
+                                                        loading="lazy"
+                                                        decoding="async"
                                                         className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
                                                     />
                                                 </div>

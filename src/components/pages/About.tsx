@@ -39,6 +39,8 @@ const About: React.FC = () => {
                                     <img
                                         src={COLLEGE_LOGO_URL}
                                         alt="St. Joseph's College of Engineering Logo"
+                                        loading="lazy"
+                                        decoding="async"
                                         className="w-full h-full object-contain"
                                     />
                                 </div>
@@ -63,6 +65,8 @@ const About: React.FC = () => {
                                     <img
                                         src={DEPT_LOGO_URL}
                                         alt="Department Logo"
+                                        loading="lazy"
+                                        decoding="async"
                                         className="w-full h-full object-contain"
                                     />
                                 </div>

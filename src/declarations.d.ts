@@ -1,6 +1,8 @@
 declare module '*.png';
 declare module '*.jpg';
 declare module '*.jpeg';
+declare module '*.webp';
+declare module '*.mp4';
 declare module '*.svg';
 declare module '*.gif';
 
@@ -9,6 +11,7 @@ declare module '*.gif';
 interface ImportMetaEnv {
     readonly VITE_SUPABASE_URL: string
     readonly VITE_SUPABASE_ANON_KEY: string
+    readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string
 }
 
 interface ImportMeta {

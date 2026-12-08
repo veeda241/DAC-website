@@ -1,19 +1,36 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { Calendar } from 'lucide-react';
 import { ClubEvent, ClubReport, Photo, PageView, TeamMember } from '../types';
-import { LOGO_URL } from '../constants';
-import GooeyNav from './GooeyNav';
+import { LOGO_URL, SOCIAL_LINKS } from '../constants';
+import DepthText from './DepthText';
+import StickerPeel from './StickerPeel';
+import StaggeredMenu from './StaggeredMenu';
 import { useTheme } from '../contexts/ThemeContext';
-import './HamburgerToggle.css';
 
-// Page Components
+// Eagerly loaded initial page, lazy-loaded secondary pages
 import Home from './pages/Home';
-import About from './pages/About';
-import Members from './pages/Members';
-import Events from './pages/Events';
-import Reports from './pages/Reports';
-import GalleryPage from './pages/GalleryPage';
-import Connect from './pages/Connect';
+const loadAbout = () => import('./pages/About');
+const loadMembers = () => import('./pages/Members');
+const loadEvents = () => import('./pages/Events');
+const loadReports = () => import('./pages/Reports');
+const loadGallery = () => import('./pages/GalleryPage');
+const loadConnect = () => import('./pages/Connect');
+
+const About = lazy(loadAbout);
+const Members = lazy(loadMembers);
+const Events = lazy(loadEvents);
+const Reports = lazy(loadReports);
+const GalleryPage = lazy(loadGallery);
+const Connect = lazy(loadConnect);
+
+const prefetchPages = () => {
+  loadAbout();
+  loadMembers();
+  loadEvents();
+  loadReports();
+  loadGallery();
+  loadConnect();
+};
 
 interface LandingPageProps {
   events: ClubEvent[];
@@ -22,14 +39,30 @@ interface LandingPageProps {
   teamMembers: TeamMember[];
   onLoginClick: () => void;
   onRegisterClick: () => void;
+  onPageChange?: (page: PageView) => void;
 }
 
-const LandingPage: React.FC<LandingPageProps> = ({ events, reports, photos, teamMembers, onLoginClick, onRegisterClick }) => {
+const LandingPage: React.FC<LandingPageProps> = ({ events, reports, photos, teamMembers, onLoginClick, onRegisterClick, onPageChange }) => {
   const [currentPage, setCurrentPage] = useState<PageView>('home');
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState<Photo | null>(null);
   const [logoClickCount, setLogoClickCount] = useState(0);
   const { isDark } = useTheme();
+
+  const menuItems = [
+    { label: 'Home', ariaLabel: 'Go to home page', link: '#home', isActive: currentPage === 'home', onClick: () => setCurrentPage('home') },
+    { label: 'About', ariaLabel: 'Learn about us', link: '#about', isActive: currentPage === 'about', onClick: () => setCurrentPage('about') },
+    { label: 'Members', ariaLabel: 'Meet our members', link: '#members', isActive: currentPage === 'members', onClick: () => setCurrentPage('members') },
+    { label: 'Events', ariaLabel: 'View our events', link: '#events', isActive: currentPage === 'events', onClick: () => setCurrentPage('events') },
+    { label: 'Reports', ariaLabel: 'View club reports', link: '#reports', isActive: currentPage === 'reports', onClick: () => setCurrentPage('reports') },
+    { label: 'Gallery', ariaLabel: 'Explore gallery photos', link: '#gallery', isActive: currentPage === 'photos', onClick: () => setCurrentPage('photos') },
+    { label: 'Connect', ariaLabel: 'Get in touch with us', link: '#connect', isActive: currentPage === 'connect', onClick: () => setCurrentPage('connect') },
+  ];
+
+  const socialItems = [
+    { label: 'LinkedIn', link: SOCIAL_LINKS.linkedin },
+    { label: 'Discord', link: SOCIAL_LINKS.discord },
+    { label: 'Instagram', link: SOCIAL_LINKS.instagram },
+  ].filter(item => Boolean(item.link));
 
   useEffect(() => {
     if (logoClickCount === 0) return;
@@ -42,160 +75,113 @@ const LandingPage: React.FC<LandingPageProps> = ({ events, reports, photos, team
   }, [logoClickCount, onLoginClick]);
 
   useEffect(() => {
-    // Scroll to top on page change
+    // Scroll to top on page change and notify parent for on-demand data loading
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [currentPage]);
+    onPageChange?.(currentPage);
+  }, [currentPage, onPageChange]);
 
   return (
     <div className={`min-h-screen ${isDark ? 'bg-transparent text-white' : 'bg-[#f8fafc] text-[#0f172a]'} overflow-x-hidden selection:bg-cyan-500/30 font-sans relative`}>
 
-      {/* --- Premium Translucent Glass Navbar --- */}
-      <nav
-        className="fixed w-full z-50 backdrop-blur-2xl border-b transition-all duration-500"
-        style={{
-          backgroundColor: isDark ? 'rgba(0, 26, 48, 0.55)' : 'rgba(255, 255, 255, 0.65)',
-          borderColor: isDark ? 'rgba(6, 182, 212, 0.12)' : 'rgba(0, 0, 0, 0.06)',
-          boxShadow: isDark
-            ? '0 4px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255,255,255,0.05)'
-            : '0 4px 30px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255,255,255,0.8)',
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-24">
-            {/* Logo area */}
-            <div
-              className="flex items-center space-x-3 group cursor-pointer"
-              onClick={() => {
-                setCurrentPage('home');
-                setLogoClickCount(prev => prev + 1);
-              }}
-            >
-              <div className="relative">
-                <div className="absolute -inset-1 bg-gradient-to-r from-cyan-600 to-blue-600 rounded-full blur opacity-25 group-hover:opacity-75 transition duration-500"></div>
-                <img src={LOGO_URL} alt="DAC Logo" className="relative h-11 w-11 object-contain" />
-              </div>
-              <span className={`text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r hidden sm:block tracking-tight transition-all duration-300 ${isDark
-                ? 'from-white via-slate-200 to-slate-400 group-hover:from-cyan-400 group-hover:to-blue-400'
-                : 'from-slate-800 via-slate-600 to-slate-500 group-hover:from-cyan-600 group-hover:to-blue-600'
-                }`}>
-                Data Analytics Club
-              </span>
-              <span className={`text-xl font-bold sm:hidden tracking-tight ${isDark ? 'text-white' : 'text-slate-800'}`}>DAC</span>
-            </div>
-
-            {/* Desktop Nav - GooeyNav with Particle Effects */}
-            <div className="hidden md:flex items-center">
-              <GooeyNav
-                items={[
-                  { label: 'Home', href: '#', onClick: () => setCurrentPage('home') },
-                  { label: 'About', href: '#', onClick: () => setCurrentPage('about') },
-                  { label: 'Members', href: '#', onClick: () => setCurrentPage('members') },
-                  { label: 'Events', href: '#', onClick: () => setCurrentPage('events') },
-                  { label: 'Reports', href: '#', onClick: () => setCurrentPage('reports') },
-                  { label: 'Gallery', href: '#', onClick: () => setCurrentPage('photos') },
-                  { label: 'Connect', href: '#', onClick: () => setCurrentPage('connect') }
-                ]}
-                particleCount={12}
-                particleDistances={[70, 10]}
-                particleR={80}
-                initialActiveIndex={
-                  currentPage === 'home' ? 0 :
-                    currentPage === 'about' ? 1 :
-                      currentPage === 'members' ? 2 :
-                        currentPage === 'events' ? 3 :
-                          currentPage === 'reports' ? 4 :
-                            currentPage === 'photos' ? 5 :
-                              currentPage === 'connect' ? 6 : 0
-                }
-                animationTime={500}
-                timeVariance={250}
-                colors={[1, 2, 3, 1, 2, 3, 1, 4]}
-              />
-            </div>
-
-            {/* Mobile Hamburger */}
-            <div className="flex items-center gap-3">
-              {/* Animated Hamburger Toggle (mobile only) */}
-              <div className="md:hidden">
-                <input
-                  type="checkbox"
-                  id="hamburger-checkbox"
-                  className="hamburger-checkbox"
-                  checked={isMobileMenuOpen}
-                  onChange={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                />
-                <label htmlFor="hamburger-checkbox" className="hamburger-toggle">
-                  <div className="hamburger-bar hamburger-bar-short hamburger-bar-top"></div>
-                  <div className="hamburger-bar hamburger-bar-mid"></div>
-                  <div className="hamburger-bar hamburger-bar-short hamburger-bar-bottom"></div>
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Menu Overlay */}
-        {isMobileMenuOpen && (
+      {/* --- Staggered Navigation Menu --- */}
+      <StaggeredMenu
+        position="right"
+        isFixed={true}
+        theme={isDark ? 'dark' : 'light'}
+        items={menuItems}
+        socialItems={socialItems}
+        displaySocials={true}
+        displayItemNumbering={true}
+        menuButtonColor={isDark ? '#ffffff' : '#0f172a'}
+        openMenuButtonColor={isDark ? '#ffffff' : '#0f172a'}
+        changeMenuColorOnOpen={true}
+        colors={['#B497CF', '#5227FF']}
+        accentColor={isDark ? '#a78bfa' : '#5227ff'}
+        closeOnClickAway={true}
+        onMenuOpen={prefetchPages}
+        onToggleHover={prefetchPages}
+        renderLogo={
           <div
-            className="md:hidden backdrop-blur-xl border-b absolute w-full animate-fade-in-up"
-            style={{
-              backgroundColor: isDark ? 'rgba(0, 26, 48, 0.9)' : 'rgba(255, 255, 255, 0.9)',
-              borderColor: isDark ? 'rgba(6, 182, 212, 0.12)' : 'rgba(0, 0, 0, 0.06)',
+            className="flex items-center space-x-3 group cursor-pointer"
+            onClick={() => {
+              setCurrentPage('home');
+              setLogoClickCount(prev => prev + 1);
             }}
           >
-            <div className="px-4 py-6 space-y-2">
-              {[
-                { id: 'home', label: 'Home' },
-                { id: 'about', label: 'About' },
-                { id: 'members', label: 'Members' },
-                { id: 'events', label: 'Events' },
-                { id: 'reports', label: 'Reports' },
-                { id: 'photos', label: 'Gallery' },
-                { id: 'connect', label: 'Connect' }
-              ].map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    setCurrentPage(item.id as PageView);
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={`block w-full text-left px-3 py-3 rounded-lg text-base font-medium transition-colors ${currentPage === item.id
-                    ? (isDark ? 'bg-cyan-900/20 text-cyan-400' : 'bg-cyan-50 text-cyan-700')
-                    : (isDark ? 'text-slate-300 hover:text-white hover:bg-slate-800' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100')
-                    }`}
-                >
-                  {item.label}
-                </button>
-              ))}
+            <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+              <div className="absolute inset-1 bg-gradient-to-r from-cyan-600 to-purple-600 rounded-full blur opacity-25 group-hover:opacity-70 transition duration-500 pointer-events-none"></div>
+              <StickerPeel
+                imageSrc={LOGO_URL}
+                width={62}
+                finish="gloss"
+                peelBackHoverPct={26}
+                peelBackActivePct={42}
+                curlRadius={6}
+                backColor="#cbd5e1"
+                lightingIntensity={0.45}
+                shadowIntensity={0.5}
+                followPointer
+                draggable={false}
+                intro
+              />
             </div>
+            <DepthText
+              text="Data Analytics Club"
+              layers={8}
+              depth={0.55}
+              depthColor="#7c3aed"
+              faceColor={isDark ? '#ffffff' : '#0f172a'}
+              gradientDepth={false}
+              hoverPush={0.35}
+              float={false}
+              tilt={4}
+              pointerTracking
+              smoothing={0.14}
+              perspective={1000}
+              autoOrbit={false}
+              fontSize="1.3rem"
+              fontWeight={700}
+              letterSpacing="0.01em"
+              shadow={false}
+              outline={false}
+              intro
+              className="hidden sm:inline-block !cursor-pointer"
+            />
+            <span className={`text-xl font-bold sm:hidden tracking-tight ${isDark ? 'text-white' : 'text-slate-800'}`}>DAC</span>
           </div>
-        )}
-      </nav>
+        }
+      />
 
       {/* --- Content Area --- */}
       <div>
-        {currentPage === 'home' && <Home onLoginClick={onLoginClick} setCurrentPage={setCurrentPage} />}
-        {currentPage === 'about' && <About />}
-        {currentPage === 'members' && <Members teamMembers={teamMembers} />}
-        {currentPage === 'events' && (
-          <Events
-            events={events}
-            photos={photos}
-            onLoginClick={onLoginClick}
-            onRegisterClick={onRegisterClick}
-            setCurrentPage={setCurrentPage}
-            setLightboxPhoto={setLightboxPhoto}
-          />
-        )}
-        {currentPage === 'reports' && <Reports reports={reports} />}
-        {currentPage === 'photos' && (
-          <GalleryPage
-            photos={photos}
-            onLoginClick={onLoginClick}
-            setCurrentPage={setCurrentPage}
-          />
-        )}
-        {currentPage === 'connect' && <Connect />}
+        <Suspense fallback={
+          <div className="min-h-[70vh] flex items-center justify-center pt-32">
+            <div className="w-8 h-8 border-2 border-purple-500 border-t-transparent rounded-full animate-spin" />
+          </div>
+        }>
+          {currentPage === 'home' && <Home onLoginClick={onLoginClick} setCurrentPage={setCurrentPage} />}
+          {currentPage === 'about' && <About />}
+          {currentPage === 'members' && <Members teamMembers={teamMembers} />}
+          {currentPage === 'events' && (
+            <Events
+              events={events}
+              photos={photos}
+              onLoginClick={onLoginClick}
+              onRegisterClick={onRegisterClick}
+              setCurrentPage={setCurrentPage}
+              setLightboxPhoto={setLightboxPhoto}
+            />
+          )}
+          {currentPage === 'reports' && <Reports reports={reports} />}
+          {currentPage === 'photos' && (
+            <GalleryPage
+              photos={photos}
+              onLoginClick={onLoginClick}
+              setCurrentPage={setCurrentPage}
+            />
+          )}
+          {currentPage === 'connect' && <Connect />}
+        </Suspense>
 
         {/* Photo Lightbox */}
         {lightboxPhoto && (
@@ -242,19 +228,11 @@ const LandingPage: React.FC<LandingPageProps> = ({ events, reports, photos, team
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center opacity-60 hover:opacity-100 transition-opacity">
             <div className="mb-4 md:mb-0 flex items-center gap-3">
-              <img src={LOGO_URL} alt="DAC Logo" className="h-8 w-8 object-contain" />
+              <img src={LOGO_URL} alt="DAC Logo" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 object-contain" />
               <span className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Data Analytics Club</span>
             </div>
-            <div className={`flex space-x-6 text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-              <button onClick={() => setCurrentPage('about')} className="hover:text-cyan-500 transition-colors">About</button>
-              <button onClick={() => setCurrentPage('members')} className="hover:text-cyan-500 transition-colors">Members</button>
-              <button onClick={() => setCurrentPage('events')} className="hover:text-cyan-500 transition-colors">Events</button>
-              <button onClick={() => setCurrentPage('reports')} className="hover:text-cyan-500 transition-colors">Reports</button>
-              <button onClick={() => setCurrentPage('photos')} className="hover:text-cyan-500 transition-colors">Gallery</button>
-              <button onClick={() => setCurrentPage('connect')} className="hover:text-cyan-500 transition-colors">Connect</button>
-            </div>
-            <div className={`text-sm text-center md:text-right mt-4 md:mt-0 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
-              <p>&copy; 2025 Data Analytics Club.</p>
+            <div className={`text-sm text-center md:text-right mt-4 md:mt-0 md:pr-24 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+              <p>&copy; 2027 Data Analytics Club.</p>
             </div>
           </div>
         </footer>

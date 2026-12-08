@@ -1,6 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { ClubEvent, Task, ClubReport, Photo, TeamMember } from '../types';
-import { MOCK_EVENTS, MOCK_TEAM, MOCK_MENTORS, MOCK_PHOTOS } from '../constants';
+import { MOCK_EVENTS, MOCK_TEAM, MOCK_MENTORS } from '../constants';
 import { normalizeEventDate } from '../utils/eventDates';
 import { parseEventMetadata, serializeEventDescription } from '../utils/eventMetadata';
 
@@ -9,7 +9,7 @@ import { parseEventMetadata, serializeEventDescription } from '../utils/eventMet
 // VITE_SUPABASE_ANON_KEY=your_anon_key
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
 let supabase: SupabaseClient | null = null;
 
@@ -187,7 +187,43 @@ export const updateTaskStatus = async (taskId: string, status: string): Promise<
   return data;
 };
 
-// Reports
+// Reports (metadata-only fetch avoids downloading multi-MB base64 PDFs on page load)
+export const fetchReportsMetadata = async (): Promise<ClubReport[]> => {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('reports')
+    .select('id, title, date, description, thumbnailUrl')
+    .order('date', { ascending: false });
+
+  if (error) {
+    console.warn('Metadata fetch failed, falling back to full reports:', error.message);
+    return fetchReports();
+  }
+
+  return (data || []).map((item: any) => ({
+    ...item,
+    thumbnailUrl: item.thumbnailUrl || item.thumbnail_url || item.thumbnail || '',
+    fileUrl: '',
+    eventId: item.eventId || item.event_id
+  })) as ClubReport[];
+};
+
+export const fetchReportFileUrl = async (reportId: string): Promise<string> => {
+  if (!supabase) return '';
+  const { data, error } = await supabase
+    .from('reports')
+    .select('*')
+    .eq('id', reportId)
+    .single();
+
+  if (error || !data) {
+    console.error('Error fetching report file:', error);
+    return '';
+  }
+
+  return data.fileUrl || data.file_url || data.file || data.url || '';
+};
+
 export const fetchReports = async (): Promise<ClubReport[]> => {
   if (!supabase) return [];
   const { data, error } = await supabase
@@ -343,16 +379,16 @@ export const deleteReport = async (reportId: string): Promise<boolean> => {
 
 // Photos
 export const fetchPhotos = async (): Promise<Photo[]> => {
-  if (!supabase) return MOCK_PHOTOS;
+  if (!supabase) return [];
   const { data, error } = await supabase
     .from('photos')
     .select('*');
 
   if (error) {
     console.error('Error fetching photos:', error);
-    return MOCK_PHOTOS;
+    return [];
   }
-  return [...MOCK_PHOTOS, ...(data || [])];
+  return data || [];
 };
 
 export const createPhoto = async (photo: Omit<Photo, 'id'>): Promise<Photo | null> => {
@@ -444,7 +480,9 @@ export const fetchTeamMembers = async (): Promise<TeamMember[]> => {
     .order('display_order', { ascending: true });
 
   if (error) {
-    console.error('Error fetching team members:', error);
+    if (error.code !== 'PGRST205') {
+      console.error('Error fetching team members:', error);
+    }
     return [
       ...MOCK_MENTORS.map((m, i) => ({ ...m, memberType: 'mentor' as const, displayOrder: i })),
       ...MOCK_TEAM.map((m, i) => ({ ...m, memberType: 'team' as const, displayOrder: i })),
@@ -458,13 +496,17 @@ export const fetchTeamMembers = async (): Promise<TeamMember[]> => {
     return m;
   });
 
-  // Combine existing mock members with newly added database members
+  // Combine existing mock members with newly added database members, avoiding duplicates by name
   const mockMembers = [
     ...MOCK_MENTORS.map((m, i) => ({ ...m, memberType: 'mentor' as const, displayOrder: i })),
     ...MOCK_TEAM.map((m, i) => ({ ...m, memberType: 'team' as const, displayOrder: i })),
   ];
+  const dbNames = new Set(dbMembers.map((m) => m.name.trim().toLowerCase()));
+  const uniqueMockMembers = mockMembers.filter(
+    (m) => !dbNames.has(m.name.trim().toLowerCase())
+  );
 
-  return [...mockMembers, ...dbMembers];
+  return [...uniqueMockMembers, ...dbMembers];
 };
 
 export const createTeamMember = async (member: Omit<TeamMember, 'id'>): Promise<TeamMember | null> => {

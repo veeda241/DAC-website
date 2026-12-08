@@ -86,19 +86,34 @@ export default function DomeGallery({
         }
     }, []);
 
-    // Auto-rotate animation
+    // Auto-rotate animation (pauses when tab hidden or lightbox open)
     useEffect(() => {
-        let animId: number;
+        let animId: number | null = null;
         const animate = () => {
+            if (document.hidden || selectedImage) {
+                animId = null;
+                return;
+            }
             if (!draggingRef.current) {
                 rotationRef.current.y = wrapAngleSigned(rotationRef.current.y + 0.1);
                 applyTransform(rotationRef.current.x, rotationRef.current.y);
             }
             animId = requestAnimationFrame(animate);
         };
-        animId = requestAnimationFrame(animate);
-        return () => cancelAnimationFrame(animId);
-    }, [applyTransform]);
+        const onVisibility = () => {
+            if (!document.hidden && !selectedImage && animId === null) {
+                animId = requestAnimationFrame(animate);
+            }
+        };
+        document.addEventListener('visibilitychange', onVisibility);
+        if (!selectedImage) {
+            animId = requestAnimationFrame(animate);
+        }
+        return () => {
+            if (animId !== null) cancelAnimationFrame(animId);
+            document.removeEventListener('visibilitychange', onVisibility);
+        };
+    }, [applyTransform, selectedImage]);
 
     // Resize observer
     useEffect(() => {
@@ -226,7 +241,7 @@ export default function DomeGallery({
                                     className="dome-item__image"
                                     onClick={() => handleImageClick(it)}
                                 >
-                                    {it.src && <img src={it.src} draggable={false} alt={it.alt} />}
+                                    {it.src && <img src={it.src} draggable={false} alt={it.alt} loading="lazy" decoding="async" />}
                                 </div>
                             </div>
                         ))}

@@ -1,40 +1,16 @@
-
 /**
  * Utility to generate and download a PDF on the client side using jsPDF.
+ * Dynamically imports jsPDF on demand so it does not block initial page load.
  */
-export const downloadAsPDF = (title: string, content: string, filename: string) => {
-    console.log('Generating PDF for:', title);
-
+export const downloadAsPDF = async (title: string, content: string, filename: string): Promise<void> => {
     try {
-        // Sanitize filename
-        const safeFilename = filename.replace(/[^a-z0-9_\-\.]/gi, '_');
-
-        // @ts-ignore - jspdf is loaded via CDN
-        const jspdfObj = window.jspdf || window.jsPDF;
-
-        if (!jspdfObj) {
-            console.error('jsPDF library not found on window object.');
-            alert('PDF library (jsPDF) is not loaded. Please ensure you have an active internet connection or try reloading the page.');
-            return;
-        }
-
-
-        // Detect constructor (handle different UMD versions)
-        // @ts-ignore
-        const jsPDFConstructor = jspdfObj.jsPDF || jspdfObj;
-
-        if (typeof jsPDFConstructor !== 'function') {
-            console.error('jsPDF constructor not found in jspdf object.', jspdfObj);
-            alert('PDF library initialization failed. Please try refreshing the page.');
-            return;
-        }
-
-        const doc = new jsPDFConstructor();
-        console.log('jsPDF instance created');
+        const safeFilename = filename.replace(/[^a-z0-9_\-.]/gi, '_');
+        const { jsPDF } = await import('jspdf');
+        const doc = new jsPDF();
 
         // Add Title
         doc.setFontSize(22);
-        doc.setTextColor(79, 70, 229); // Indigo 600
+        doc.setTextColor(79, 70, 229);
         doc.text("DATA ANALYTICS CLUB", 20, 20);
 
         doc.setFontSize(16);
@@ -48,7 +24,7 @@ export const downloadAsPDF = (title: string, content: string, filename: string) 
 
         // Add Content
         doc.setFontSize(11);
-        doc.setTextColor(51, 65, 85); // Slate 700 (darker for better readability)
+        doc.setTextColor(51, 65, 85);
 
         const splitText = doc.splitTextToSize(content || "No content provided.", 170);
         doc.text(splitText, 20, 50);
@@ -60,20 +36,15 @@ export const downloadAsPDF = (title: string, content: string, filename: string) 
         doc.text(`Generated on ${new Date().toLocaleDateString()}`, 20, pageHeight - 10);
         doc.text(`Official DAC Report`, 160, pageHeight - 10);
 
-        console.log('Attempting to save PDF:', safeFilename);
-
-        // Try to save
         try {
             doc.save(safeFilename);
-            console.log('PDF save call completed');
         } catch (saveError) {
             console.warn('doc.save failed, trying fallback to new tab:', saveError);
             const blobUrl = doc.output('bloburl');
             window.open(blobUrl, '_blank');
         }
-
     } catch (error) {
         console.error('Failed to generate PDF:', error);
-        alert('An error occurred while generating the PDF. If you are using a direct file link, please check your connection.');
+        alert('An error occurred while generating the PDF.');
     }
 };

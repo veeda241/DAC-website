@@ -58,22 +58,22 @@ const ThreeDMascot = () => {
             <div
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
-                className="relative w-full aspect-square md:aspect-auto md:h-[850px] flex items-center justify-center group pointer-events-none"
+                className="relative w-full h-[380px] sm:h-[440px] md:h-[520px] lg:h-[560px] flex items-center justify-center group pointer-events-none"
             >
                 {/* Animated background glow */}
-                <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] rounded-full blur-[120px] transition-all duration-1000 pointer-events-none ${isHovered ? 'scale-110' : ''} ${isHovered ? (isDark ? 'opacity-40' : 'opacity-30') : (isDark ? 'opacity-20' : 'opacity-15')} ${isDark ? 'bg-gradient-to-tr from-purple-500/20 via-slate-500/10 to-indigo-900/20' : 'bg-gradient-to-tr from-purple-300/20 via-slate-400/10 to-indigo-300/20'}`}></div>
+                <div className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[110%] h-[110%] rounded-full blur-[120px] transition-all duration-1000 pointer-events-none ${isHovered ? 'scale-110' : ''} ${isHovered ? (isDark ? 'opacity-40' : 'opacity-30') : (isDark ? 'opacity-20' : 'opacity-15')} ${isDark ? 'bg-gradient-to-tr from-purple-500/20 via-slate-500/10 to-indigo-900/20' : 'bg-gradient-to-tr from-purple-300/20 via-slate-400/10 to-indigo-300/20'}`}></div>
 
-                {/* ModelViewer Component - Fixed size configuration */}
-                <div className="relative z-10 w-full h-full max-w-[850px] max-h-[850px] pointer-events-auto">
+                {/* ModelViewer Component - Responsive viewport-friendly sizing */}
+                <div className="relative z-10 w-full h-full max-w-[580px] max-h-[580px] pointer-events-auto">
                     <ModelViewer
                         url="/owl.glb"
                         width={"100%" as any}
                         height={"100%" as any}
                         defaultRotationX={0}
                         defaultRotationY={0}
-                        defaultZoom={2.2}
-                        minZoomDistance={2.2}
-                        maxZoomDistance={2.2}
+                        defaultZoom={1.55}
+                        minZoomDistance={1.55}
+                        maxZoomDistance={1.55}
                         enableMouseParallax={true}
                         enableManualRotation={true}
                         enableHoverRotation={false}

@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { chatWithQwalt } from '../services/geminiService';
 import './Chatbot.css';
 
 const QWALT_ICON = '/qwalt-mascot.png';
@@ -82,6 +81,7 @@ const Chatbot: React.FC = () => {
                 .map(m => `${m.sender === 'user' ? 'User' : 'Qwalt'}: ${m.text}`)
                 .join('\n');
 
+            const { chatWithQwalt } = await import('../services/geminiService');
             const response = await chatWithQwalt(text.trim(), history);
 
             const botMsg: Message = {
@@ -122,7 +122,7 @@ const Chatbot: React.FC = () => {
                 onClick={handleOpen}
                 title="Chat with Qwalt"
             >
-                <img src={QWALT_ICON} alt="Qwalt" />
+                <img src={QWALT_ICON} alt="Qwalt" decoding="async" />
                 {showBadge && <span className="qwalt-badge">1</span>}
             </div>
 
@@ -131,7 +131,7 @@ const Chatbot: React.FC = () => {
                 <div className={`qwalt-window ${isClosing ? 'closing' : ''}`}>
                     {/* Header */}
                     <div className="qwalt-header">
-                        <img src={QWALT_ICON} alt="Qwalt" className="qwalt-header-avatar" />
+                        <img src={QWALT_ICON} alt="Qwalt" decoding="async" className="qwalt-header-avatar" />
                         <div className="qwalt-header-info">
                             <div className="qwalt-header-name">Qwalt</div>
                             <div className="qwalt-header-status">DAC AI Assistant</div>

@@ -108,11 +108,11 @@ const LandingPage: React.FC<LandingPageProps> = ({ events, reports, photos, team
               setLogoClickCount(prev => prev + 1);
             }}
           >
-            <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+            <div className="relative w-12 h-12 sm:w-16 sm:h-16 shrink-0 flex items-center justify-center">
               <div className="absolute inset-1 bg-gradient-to-r from-cyan-600 to-purple-600 rounded-full blur opacity-25 group-hover:opacity-70 transition duration-500 pointer-events-none"></div>
               <StickerPeel
                 imageSrc={LOGO_URL}
-                width={62}
+                width={54}
                 finish="gloss"
                 peelBackHoverPct={26}
                 peelBackActivePct={42}
@@ -125,29 +125,31 @@ const LandingPage: React.FC<LandingPageProps> = ({ events, reports, photos, team
                 intro
               />
             </div>
-            <DepthText
-              text="Data Analytics Club"
-              layers={8}
-              depth={0.55}
-              depthColor="#7c3aed"
-              faceColor={isDark ? '#ffffff' : '#0f172a'}
-              gradientDepth={false}
-              hoverPush={0.35}
-              float={false}
-              tilt={4}
-              pointerTracking
-              smoothing={0.14}
-              perspective={1000}
-              autoOrbit={false}
-              fontSize="1.3rem"
-              fontWeight={700}
-              letterSpacing="0.01em"
-              shadow={false}
-              outline={false}
-              intro
-              className="hidden sm:inline-block !cursor-pointer"
-            />
-            <span className={`text-xl font-bold sm:hidden tracking-tight ${isDark ? 'text-white' : 'text-slate-800'}`}>DAC</span>
+            <span className="hidden sm:inline-block">
+              <DepthText
+                text="Data Analytics Club"
+                layers={8}
+                depth={0.55}
+                depthColor="#7c3aed"
+                faceColor={isDark ? '#ffffff' : '#0f172a'}
+                gradientDepth={false}
+                hoverPush={0.35}
+                float={false}
+                tilt={4}
+                pointerTracking
+                smoothing={0.14}
+                perspective={1000}
+                autoOrbit={false}
+                fontSize="1.3rem"
+                fontWeight={700}
+                letterSpacing="0.01em"
+                shadow={false}
+                outline={false}
+                intro
+                className="!cursor-pointer"
+              />
+            </span>
+            <span className={`text-lg font-bold sm:hidden tracking-tight ${isDark ? 'text-white' : 'text-slate-800'}`}>DAC</span>
           </div>
         }
       />

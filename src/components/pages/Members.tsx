@@ -48,13 +48,13 @@ const Members: React.FC<MembersProps> = ({ teamMembers }) => {
     return (
         <div className="animate-fade-in-up">
             {/* Hero Section */}
-            <section className="pt-40 pb-16 px-4">
+            <section className="pt-24 sm:pt-36 md:pt-40 pb-10 sm:pb-16 px-4">
                 <div className="max-w-4xl mx-auto text-center">
-                    <span className="text-purple-500 font-bold tracking-widest uppercase text-sm mb-4 block">Our Team</span>
-                    <h2 className={`text-4xl md:text-6xl font-extrabold mb-6 ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <span className="text-purple-500 font-bold tracking-widest uppercase text-xs sm:text-sm mb-3 sm:mb-4 block">Our Team</span>
+                    <h2 className={`text-3xl sm:text-4xl md:text-6xl font-extrabold mb-4 sm:mb-6 ${isDark ? 'text-white' : 'text-slate-900'}`}>
                         Meet the <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-purple-800">Visionaries</span>
                     </h2>
-                    <p className="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto">
+                    <p className="text-base sm:text-lg md:text-xl text-slate-400 max-w-2xl mx-auto">
                         The brilliant minds and mentors driving innovation at Data Analytics Club.
                     </p>
                 </div>
@@ -126,7 +126,7 @@ const Members: React.FC<MembersProps> = ({ teamMembers }) => {
                         </button>
 
                         <div className="flex flex-col md:flex-row h-full">
-                            <div className="md:w-2/5 h-72 md:h-auto relative">
+                            <div className="md:w-2/5 h-56 sm:h-72 md:h-auto relative">
                                 <img
                                     src={selectedMember.imageUrl}
                                     alt={selectedMember.name}
@@ -136,9 +136,9 @@ const Members: React.FC<MembersProps> = ({ teamMembers }) => {
                                 <div className={`absolute inset-0 bg-gradient-to-t via-transparent to-transparent md:bg-gradient-to-r ${isDark ? 'from-[#0A0A0C]' : 'from-white'}`}></div>
                             </div>
 
-                            <div className="md:w-3/5 p-8 flex flex-col justify-center">
-                                <div className="mb-6">
-                                    <h2 className={`text-3xl font-bold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>{selectedMember.name}</h2>
+                            <div className="md:w-3/5 p-5 sm:p-8 flex flex-col justify-center">
+                                <div className="mb-5 sm:mb-6">
+                                    <h2 className={`text-2xl sm:text-3xl font-bold mb-1.5 sm:mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>{selectedMember.name}</h2>
                                     <p className="text-purple-500 text-lg font-bold tracking-wide">{selectedMember.role}</p>
                                     <div className="flex items-center gap-4 mt-3 text-slate-500 text-sm">
                                         <span className="flex items-center gap-1"><GraduationCap className="w-4 h-4" /> {selectedMember.year}</span>

@@ -12,6 +12,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   z-index: 50;
   overflow: hidden;
   pointer-events: none;
@@ -380,6 +381,16 @@
 
 @media (max-width: 640px) {
   .staggered-menu-header {
-    padding: 0 1rem;
+    height: 4.5rem;
+    padding: env(safe-area-inset-top, 0px) 1rem 0 1rem;
+  }
+
+  .staggered-menu-panel {
+    padding: 5.25rem 1.5rem calc(1.5rem + env(safe-area-inset-bottom, 0px)) 1.5rem;
+  }
+
+  .sm-toggle {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.875rem;
   }
 }

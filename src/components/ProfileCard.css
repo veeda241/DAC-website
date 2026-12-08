@@ -34,7 +34,8 @@
     perspective: 500px;
     transform: translate3d(0, 0, 0.1px);
     position: relative;
-    touch-action: none;
+    touch-action: pan-y;
+    max-width: 100%;
 }
 
 .pc-behind {
@@ -70,6 +71,13 @@
     backface-visibility: hidden;
     overflow: hidden;
     cursor: pointer;
+}
+
+@media (max-width: 480px) {
+    .pc-card {
+        height: 340px;
+        max-width: calc(100vw - 2rem);
+    }
 }
 
 /* Rotating gradient border effect */

@@ -99,12 +99,12 @@ const Reports: React.FC<ReportsProps> = ({ reports }) => {
     };
 
     return (
-        <div className="max-w-7xl mx-auto px-4 pt-40 pb-12 animate-fade-in-up">
-            <div className="text-center mb-16 relative">
+        <div className="max-w-7xl mx-auto px-4 pt-24 sm:pt-36 md:pt-40 pb-12 animate-fade-in-up">
+            <div className="text-center mb-10 sm:mb-16 relative">
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-purple-600/10 rounded-full blur-[100px] -z-10"></div>
-                <FileBarChart className="w-16 h-16 text-purple-500 mx-auto mb-6" />
-                <h2 className={`text-4xl md:text-5xl font-extrabold mb-6 ${isDark ? 'text-white' : 'text-slate-900'}`}>Activity Reports</h2>
-                <p className={`text-xl max-w-2xl mx-auto ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Transparency impacts trust. Access our detailed monthly reports and event summaries.</p>
+                <FileBarChart className="w-12 h-12 sm:w-16 sm:h-16 text-purple-500 mx-auto mb-4 sm:mb-6" />
+                <h2 className={`text-3xl sm:text-4xl md:text-5xl font-extrabold mb-4 sm:mb-6 ${isDark ? 'text-white' : 'text-slate-900'}`}>Activity Reports</h2>
+                <p className={`text-base sm:text-xl max-w-2xl mx-auto ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Transparency impacts trust. Access our detailed monthly reports and event summaries.</p>
             </div>
 
             {/* --- Downloadable Reports Grid --- */}

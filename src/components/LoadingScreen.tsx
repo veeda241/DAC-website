@@ -62,7 +62,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onFinished }) => {
                 top: 0,
                 left: 0,
                 width: '100vw',
-                height: '100vh',
+                height: '100dvh',
                 zIndex: 99999,
                 backgroundColor: '#000',
                 display: 'flex',
@@ -97,7 +97,7 @@ const LoadingScreen: React.FC<LoadingScreenProps> = ({ onFinished }) => {
                     e.stopPropagation();
                     handleVideoEnd();
                 }}
-                className="absolute bottom-6 right-6 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-white text-xs font-semibold tracking-wider uppercase transition-colors"
+                className="absolute bottom-[calc(1.5rem+env(safe-area-inset-bottom,0px))] right-5 sm:right-6 px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/20 text-white text-xs font-semibold tracking-wider uppercase transition-colors"
             >
                 Skip Intro
             </button>

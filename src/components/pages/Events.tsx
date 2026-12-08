@@ -32,19 +32,19 @@ const Events: React.FC<EventsProps> = ({ events, photos, onLoginClick, onRegiste
     const getEventPhotos = (eventId: string) => photos.filter(p => p.eventId === eventId);
 
     return (
-        <div className="max-w-7xl mx-auto px-4 pt-40 pb-12 animate-fade-in-up">
+        <div className="max-w-7xl mx-auto px-4 pt-24 sm:pt-36 md:pt-40 pb-12 animate-fade-in-up">
 
-            <div className="text-center mb-20 relative">
+            <div className="text-center mb-12 sm:mb-20 relative">
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-purple-500/20 rounded-full blur-[80px]"></div>
-                <h2 className={`text-5xl font-extrabold mb-6 relative ${isDark ? 'text-white' : 'text-slate-900'}`}>Event Calendar</h2>
-                <p className={`text-xl relative ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Join us for workshops, hackathons, and speaker sessions.</p>
+                <h2 className={`text-3xl sm:text-5xl font-extrabold mb-4 sm:mb-6 relative ${isDark ? 'text-white' : 'text-slate-900'}`}>Event Calendar</h2>
+                <p className={`text-base sm:text-xl relative ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Join us for workshops, hackathons, and speaker sessions.</p>
             </div>
 
             {/* Upcoming Events */}
-            <section className="mb-24">
-                <div className="flex items-center gap-4 mb-10">
-                    <div className="h-10 w-2 bg-gradient-to-b from-purple-600 to-purple-800 rounded-full"></div>
-                    <h3 className={`text-3xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>Upcoming Events</h3>
+            <section className="mb-16 sm:mb-24">
+                <div className="flex items-center gap-3 sm:gap-4 mb-6 sm:mb-10">
+                    <div className="h-8 sm:h-10 w-1.5 sm:w-2 bg-gradient-to-b from-purple-600 to-purple-800 rounded-full"></div>
+                    <h3 className={`text-2xl sm:text-3xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>Upcoming Events</h3>
                 </div>
 
                 {upcomingEvents.length > 0 ? (
@@ -87,7 +87,7 @@ const Events: React.FC<EventsProps> = ({ events, photos, onLoginClick, onRegiste
                         ))}
                     </div>
                 ) : (
-                    <div className={`p-16 text-center rounded-[2rem] border border-dashed ${isDark ? 'bg-[#0F0F11] border-white/10' : 'bg-slate-50 border-black/10'}`}>
+                    <div className={`p-8 sm:p-16 text-center rounded-3xl sm:rounded-[2rem] border border-dashed ${isDark ? 'bg-[#0F0F11] border-white/10' : 'bg-slate-50 border-black/10'}`}>
                         <Calendar className={`w-16 h-16 mx-auto mb-4 ${isDark ? 'text-slate-700' : 'text-slate-400'}`} />
                         <p className={`text-lg ${isDark ? 'text-slate-500' : 'text-slate-600'}`}>No upcoming events scheduled. Check back soon!</p>
                     </div>
@@ -193,7 +193,7 @@ const Events: React.FC<EventsProps> = ({ events, photos, onLoginClick, onRegiste
                             </div>
 
                             {/* Content */}
-                            <div className="p-8 md:p-10">
+                            <div className="p-5 sm:p-8 md:p-10">
                                 {/* Meta Grid */}
                                 <div className={`grid grid-cols-2 md:grid-cols-4 gap-4 mb-8 pb-8 border-b ${isDark ? 'border-white/5' : 'border-black/5'}`}>
                                     {[

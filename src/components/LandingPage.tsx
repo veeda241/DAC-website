@@ -1,5 +1,5 @@
 import React, { useEffect, useState, lazy, Suspense } from 'react';
-import { Calendar } from 'lucide-react';
+import { Calendar, Home as HomeIcon, Users, Images, MessageCircle } from 'lucide-react';
 import { ClubEvent, ClubReport, Photo, PageView, TeamMember } from '../types';
 import { LOGO_URL, SOCIAL_LINKS } from '../constants';
 import DepthText from './DepthText';
@@ -220,23 +220,62 @@ const LandingPage: React.FC<LandingPageProps> = ({ events, reports, photos, team
       {/* Translucent Footer */}
       {currentPage !== 'connect' && (
         <footer
-          className="border-t py-12 mt-20 backdrop-blur-xl transition-all duration-500"
+          className="border-t py-10 pb-28 md:py-12 md:pb-12 mt-12 sm:mt-20 backdrop-blur-xl transition-all duration-500"
           style={{
             backgroundColor: isDark ? 'rgba(2, 6, 23, 0.7)' : 'rgba(248, 250, 252, 0.75)',
             borderColor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.06)',
           }}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center opacity-60 hover:opacity-100 transition-opacity">
-            <div className="mb-4 md:mb-0 flex items-center gap-3">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center opacity-70 hover:opacity-100 transition-opacity">
+            <div className="mb-3 md:mb-0 flex items-center gap-3">
               <img src={LOGO_URL} alt="DAC Logo" width={32} height={32} loading="lazy" decoding="async" className="h-8 w-8 object-contain" />
-              <span className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Data Analytics Club</span>
+              <span className={`text-lg sm:text-xl font-bold ${isDark ? 'text-white' : 'text-slate-800'}`}>Data Analytics Club</span>
             </div>
-            <div className={`text-sm text-center md:text-right mt-4 md:mt-0 md:pr-24 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
+            <div className={`text-sm text-center md:text-right mt-2 md:mt-0 md:pr-24 ${isDark ? 'text-slate-500' : 'text-slate-400'}`}>
               <p>&copy; 2027 Data Analytics Club.</p>
             </div>
           </div>
         </footer>
       )}
+
+      {/* Fixed Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile quick navigation"
+        className={`md:hidden fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur-2xl transition-colors pb-[env(safe-area-inset-bottom,0px)] ${isDark
+          ? 'bg-[#040919]/90 border-white/10 shadow-[0_-8px_30px_rgba(0,0,0,0.45)]'
+          : 'bg-white/90 border-black/10 shadow-[0_-8px_30px_rgba(0,0,0,0.08)]'
+          }`}
+      >
+        <div className="grid grid-cols-5 items-center h-16 px-1">
+          {[
+            { id: 'home' as PageView, label: 'Home', Icon: HomeIcon },
+            { id: 'members' as PageView, label: 'Members', Icon: Users },
+            { id: 'events' as PageView, label: 'Events', Icon: Calendar },
+            { id: 'photos' as PageView, label: 'Gallery', Icon: Images },
+            { id: 'connect' as PageView, label: 'Connect', Icon: MessageCircle },
+          ].map(({ id, label, Icon }) => {
+            const active = currentPage === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setCurrentPage(id)}
+                onMouseEnter={prefetchPages}
+                className={`flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl transition-all active:scale-95 ${active
+                  ? (isDark ? 'text-purple-400' : 'text-purple-700')
+                  : (isDark ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-800')
+                  }`}
+                aria-current={active ? 'page' : undefined}
+              >
+                <span className={`px-3 py-1 rounded-full transition-colors ${active ? (isDark ? 'bg-purple-500/20' : 'bg-purple-100') : ''}`}>
+                  <Icon className="w-5 h-5" />
+                </span>
+                <span className="text-[10px] font-semibold tracking-wide leading-none">{label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 };

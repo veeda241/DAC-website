@@ -9,10 +9,18 @@ import GlassIcons, { GlassIconsItem } from '../GlassIcons';
 
 const Connect: React.FC = () => {
     const [isVisible, setIsVisible] = useState(false);
+    const [isMobile, setIsMobile] = useState(() =>
+        typeof window !== 'undefined' ? window.matchMedia('(max-width: 640px)').matches : false
+    );
     const { isDark } = useTheme();
 
     useEffect(() => {
         setIsVisible(true);
+        const mq = window.matchMedia('(max-width: 640px)');
+        const update = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+        setIsMobile(mq.matches);
+        mq.addEventListener('change', update);
+        return () => mq.removeEventListener('change', update);
     }, []);
 
     const socialPlatforms = [
@@ -93,42 +101,42 @@ const Connect: React.FC = () => {
         <div className="animate-fade-in-up">
 
             {/* Hero Section */}
-            <section className="pt-40 pb-16 px-4 relative overflow-hidden">
+            <section className="pt-24 sm:pt-36 md:pt-40 pb-10 sm:pb-16 px-4 relative overflow-hidden">
                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[400px] bg-purple-600/15 rounded-full blur-[120px] -z-10"></div>
                 <div className={`max-w-4xl mx-auto text-center transition-all duration-1000 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
                     <div className="inline-block mb-4 px-4 py-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 backdrop-blur-md">
-                        <span className="text-sm font-semibold text-purple-500 uppercase tracking-widest">Stay Connected</span>
+                        <span className="text-xs sm:text-sm font-semibold text-purple-500 uppercase tracking-widest">Stay Connected</span>
                     </div>
-                    <h1 className={`text-5xl md:text-7xl font-extrabold mb-6 tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <h1 className={`text-4xl sm:text-5xl md:text-7xl font-extrabold mb-4 sm:mb-6 tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
                         Connect{' '}
                         <span className={`text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-slate-500 ${isDark ? 'to-white' : 'to-slate-600'}`}>
                             With Us
                         </span>
                     </h1>
-                    <p className={`text-xl max-w-2xl mx-auto leading-relaxed font-light ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                    <p className={`text-base sm:text-xl max-w-2xl mx-auto leading-relaxed font-light ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                         Follow our journey, join the community, and stay updated with the latest from the Data Analytics Club.
                     </p>
                 </div>
             </section>
 
             {/* Social Media Dock Section */}
-            <section className="py-16 px-4">
+            <section className="py-8 sm:py-16 px-4">
                 <div className={`max-w-4xl mx-auto transition-all duration-1000 delay-200 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
                     {/* Glassmorphism Card Container */}
                     <div className="relative">
                         <div className={`absolute inset-0 backdrop-blur-xl rounded-3xl border shadow-2xl ${isDark ? 'bg-black/20 border-white/10' : 'bg-white/80 border-black/10'}`}></div>
 
-                        <div className="relative p-8 md:p-12">
-                            <h2 className={`text-2xl font-bold mb-2 text-center ${isDark ? 'text-white' : 'text-slate-900'}`}>Our Platforms</h2>
-                            <p className="text-slate-500 text-center mb-10">Click on any platform to visit us</p>
+                        <div className="relative p-6 sm:p-8 md:p-12">
+                            <h2 className={`text-xl sm:text-2xl font-bold mb-2 text-center ${isDark ? 'text-white' : 'text-slate-900'}`}>Our Platforms</h2>
+                            <p className="text-sm sm:text-base text-slate-500 text-center mb-8 sm:mb-10">Tap on any platform to visit us</p>
 
                             {/* Social Media GlassIcons Dock */}
-                            <div className="py-4 pb-8">
+                            <div className="py-2 sm:py-4 pb-6 sm:pb-8">
                                 <GlassIcons
                                     items={glassIconItems}
-                                    size={82}
-                                    gap={56}
-                                    columns={Math.max(1, glassIconItems.length)}
+                                    size={isMobile ? 68 : 82}
+                                    gap={isMobile ? 36 : 56}
+                                    columns={isMobile ? Math.min(2, Math.max(1, glassIconItems.length)) : Math.max(1, glassIconItems.length)}
                                     roundness={0.6}
                                     refraction={0.8}
                                     bevel={0.6}
@@ -154,11 +162,11 @@ const Connect: React.FC = () => {
             </section>
 
             {/* Contact Information Cards */}
-            <section className="py-16 px-4">
+            <section className="py-10 sm:py-16 px-4">
                 <div className={`max-w-6xl mx-auto transition-all duration-1000 delay-400 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
-                    <div className="grid md:grid-cols-3 gap-6">
+                    <div className="grid md:grid-cols-3 gap-4 sm:gap-6">
                         {/* Email Card */}
-                        <div className={`group relative backdrop-blur-xl border p-8 rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${isDark ? 'bg-[#0A0A0A]/60 border-white/5 hover:border-purple-500/30' : 'bg-white/70 border-black/5 hover:border-purple-500/40 shadow-sm'}`}>
+                        <div className={`group relative backdrop-blur-xl border p-6 sm:p-8 rounded-3xl sm:rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${isDark ? 'bg-[#0A0A0A]/60 border-white/5 hover:border-purple-500/30' : 'bg-white/70 border-black/5 hover:border-purple-500/40 shadow-sm'}`}>
                             <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                             <div className="relative z-10 flex flex-col items-center text-center">
                                 <div className="w-16 h-16 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-6 text-purple-500 group-hover:scale-110 transition-transform duration-300">

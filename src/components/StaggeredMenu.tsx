@@ -308,6 +308,12 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
 
   const toggleMenu = useCallback(() => {
     const target = !openRef.current;
+    if (!target) {
+      const activeEl = document.activeElement as HTMLElement | null;
+      if (activeEl && panelRef.current?.contains(activeEl)) {
+        activeEl.blur();
+      }
+    }
     openRef.current = target;
     setOpen(target);
     if (target) {
@@ -322,8 +328,12 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
     animateText(target);
   }, [playOpen, playClose, animateIcon, animateColor, animateText, onMenuOpen, onMenuClose]);
 
-  const closeMenu = useCallback(() => {
+  const closeMenu = useCallback((returnFocus = false) => {
     if (openRef.current) {
+      const activeEl = document.activeElement as HTMLElement | null;
+      if (activeEl && panelRef.current?.contains(activeEl)) {
+        activeEl.blur();
+      }
       openRef.current = false;
       setOpen(false);
       onMenuClose?.();
@@ -331,14 +341,23 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       animateIcon(false);
       animateColor(false);
       animateText(false);
+      if (returnFocus) {
+        toggleBtnRef.current?.focus({ preventScroll: true });
+      }
     }
   }, [playClose, animateIcon, animateColor, animateText, onMenuClose]);
+
+  useLayoutEffect(() => {
+    if (panelRef.current) {
+      (panelRef.current as HTMLElement & { inert: boolean }).inert = !open;
+    }
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') closeMenu();
+      if (event.key === 'Escape') closeMenu(true);
     };
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -369,7 +388,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
       data-theme={theme}
       data-open={open || undefined}
     >
-      <div className="sm-backdrop" aria-hidden="true" onClick={closeOnClickAway ? closeMenu : undefined} />
+      <div className="sm-backdrop" aria-hidden="true" onClick={closeOnClickAway ? () => closeMenu(false) : undefined} />
 
       <div ref={preLayersRef} className="sm-prelayers" aria-hidden="true">
         {(() => {
@@ -436,6 +455,7 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
                     data-active={it.isActive || undefined}
                     data-index={idx + 1}
                     onClick={(e) => {
+                      e.currentTarget.blur();
                       if (it.onClick) {
                         e.preventDefault();
                         it.onClick(e);

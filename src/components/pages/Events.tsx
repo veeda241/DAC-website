@@ -77,7 +77,7 @@ const Events: React.FC<EventsProps> = ({ events, photos, onLoginClick, onRegiste
                                                 e.stopPropagation();
                                                 window.open(event.registrationLink, '_blank');
                                             }}
-                                            className={`w-full hover:bg-purple-600 hover:text-white hover:border-purple-600 border py-3 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2 ${isDark ? 'bg-white/5 border-white/10 text-purple-500' : 'bg-purple-50 border-purple-200 text-purple-600'}`}
+                                            className="w-full hover:bg-gradient-to-r hover:from-violet-600 hover:to-cyan-500 hover:text-white hover:border-transparent border py-3 rounded-xl font-bold transition-all duration-300 flex items-center justify-center gap-2 shadow-sm hover:shadow-[0_6px_20px_rgba(124,58,237,0.3)] active:scale-[0.98]"
                                         >
                                             Register Now <ArrowRight className="w-4 h-4" />
                                         </button>
@@ -266,7 +266,7 @@ const Events: React.FC<EventsProps> = ({ events, photos, onLoginClick, onRegiste
                                             onClick={() => {
                                                 window.open(selectedEvent.registrationLink, '_blank');
                                             }}
-                                            className="flex items-center justify-center gap-2 bg-gradient-to-r from-purple-600 to-slate-600 hover:from-purple-500 hover:to-slate-500 text-white px-8 py-3 rounded-full font-bold transition-all shadow-lg shadow-purple-500/20"
+                                            className="flex items-center justify-center gap-2 bg-gradient-to-r from-violet-600 via-purple-600 to-cyan-500 hover:from-violet-500 hover:via-purple-500 hover:to-cyan-400 text-white px-8 py-3 rounded-full font-bold border border-white/20 shadow-[0_8px_24px_rgba(124,58,237,0.35)] hover:shadow-[0_10px_30px_rgba(6,182,212,0.4)] transition-all active:scale-[0.98]"
                                         >
                                             Register Now <ArrowRight className="w-4 h-4" />
                                         </button>

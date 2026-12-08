@@ -92,10 +92,11 @@ const Home: React.FC<HomeProps> = ({ setCurrentPage }) => {
                             <div className="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 pt-2 sm:pt-4">
                                 <button
                                     onClick={() => setCurrentPage('events')}
-                                    className="w-full sm:w-auto flex items-center justify-center space-x-2 bg-gradient-to-r from-purple-600 to-slate-600 hover:from-purple-500 hover:to-slate-500 text-white px-8 py-4 rounded-full font-bold transition-all active:scale-95 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25"
+                                    className="group relative overflow-hidden w-full sm:w-auto flex items-center justify-center space-x-2.5 bg-gradient-to-r from-violet-600 via-purple-600 to-cyan-500 hover:from-violet-500 hover:via-purple-500 hover:to-cyan-400 text-white px-8 py-4 rounded-full font-bold border border-white/20 shadow-[0_8px_28px_rgba(124,58,237,0.38)] hover:shadow-[0_12px_36px_rgba(6,182,212,0.45)] transition-all duration-300 active:scale-[0.98] hover:-translate-y-0.5"
                                 >
-                                    <span>View Events</span>
-                                    <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                                    <span className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent opacity-50 pointer-events-none" />
+                                    <span className="relative">View Events</span>
+                                    <ArrowRight className="relative h-5 w-5 group-hover:translate-x-1 transition-transform" />
                                 </button>
                             </div>
                         </div>
@@ -154,10 +155,11 @@ const Home: React.FC<HomeProps> = ({ setCurrentPage }) => {
                             href={WHATSAPP_GROUP_LINK}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="relative z-10 w-full sm:w-auto inline-flex items-center justify-center space-x-3 bg-gradient-to-r from-purple-600 to-slate-600 hover:from-purple-500 hover:to-slate-500 text-white px-8 sm:px-10 py-4 sm:py-5 rounded-full font-bold transition-all active:scale-95 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25"
+                            className="group relative z-10 overflow-hidden w-full sm:w-auto inline-flex items-center justify-center space-x-3 bg-gradient-to-r from-violet-600 via-purple-600 to-cyan-500 hover:from-violet-500 hover:via-purple-500 hover:to-cyan-400 text-white px-8 sm:px-10 py-4 sm:py-5 rounded-full font-bold border border-white/20 shadow-[0_8px_30px_rgba(124,58,237,0.38)] hover:shadow-[0_12px_38px_rgba(6,182,212,0.45)] transition-all duration-300 active:scale-[0.98] hover:-translate-y-0.5"
                         >
-                            <span>Join via WhatsApp</span>
-                            <ArrowRight className="w-5 h-5" />
+                            <span className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent opacity-50 pointer-events-none" />
+                            <span className="relative">Join via WhatsApp</span>
+                            <ArrowRight className="relative w-5 h-5 group-hover:translate-x-1 transition-transform" />
                         </a>
                     </div>
                 </div>

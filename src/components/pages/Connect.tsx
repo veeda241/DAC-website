@@ -109,7 +109,7 @@ const Connect: React.FC = () => {
                     </div>
                     <h1 className={`text-4xl sm:text-5xl md:text-7xl font-extrabold mb-4 sm:mb-6 tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
                         Connect{' '}
-                        <span className={`text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-slate-500 ${isDark ? 'to-white' : 'to-slate-600'}`}>
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-purple-400 to-cyan-400">
                             With Us
                         </span>
                     </h1>
@@ -123,12 +123,18 @@ const Connect: React.FC = () => {
             <section className="py-8 sm:py-16 px-4">
                 <div className={`max-w-4xl mx-auto transition-all duration-1000 delay-200 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
                     {/* Glassmorphism Card Container */}
-                    <div className="relative">
-                        <div className={`absolute inset-0 backdrop-blur-xl rounded-3xl border shadow-2xl ${isDark ? 'bg-black/20 border-white/10' : 'bg-white/80 border-black/10'}`}></div>
+                    <div className="relative rounded-3xl overflow-hidden">
+                        <div className={`absolute inset-0 backdrop-blur-xl rounded-3xl border shadow-2xl ${isDark ? 'bg-[#090B16]/75 border-white/10' : 'bg-white/85 border-black/10'}`}></div>
+                        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-purple-500/75 to-cyan-400/70" />
 
                         <div className="relative p-6 sm:p-8 md:p-12">
+                            <div className="flex justify-center mb-3">
+                                <span className={`text-[11px] font-bold uppercase tracking-[0.22em] px-3 py-1 rounded-full border ${isDark ? 'bg-purple-500/10 text-purple-300 border-purple-500/25' : 'bg-purple-50 text-purple-700 border-purple-200'}`}>
+                                    Social Channels
+                                </span>
+                            </div>
                             <h2 className={`text-xl sm:text-2xl font-bold mb-2 text-center ${isDark ? 'text-white' : 'text-slate-900'}`}>Our Platforms</h2>
-                            <p className="text-sm sm:text-base text-slate-500 text-center mb-8 sm:mb-10">Tap on any platform to visit us</p>
+                            <p className="text-sm sm:text-base text-slate-400 text-center mb-8 sm:mb-10">Tap on any platform to join our community</p>
 
                             {/* Social Media GlassIcons Dock */}
                             <div className="py-2 sm:py-4 pb-6 sm:pb-8">
@@ -137,20 +143,19 @@ const Connect: React.FC = () => {
                                     size={isMobile ? 68 : 82}
                                     gap={isMobile ? 36 : 56}
                                     columns={isMobile ? Math.min(2, Math.max(1, glassIconItems.length)) : Math.max(1, glassIconItems.length)}
-                                    roundness={0.6}
-                                    refraction={0.8}
-                                    bevel={0.6}
-                                    dispersion={0}
-                                    frost={0.2}
-                                    shine={0.85}
-                                    tint="#dfdfdf"
-                                    tintOpacity={0.2}
+                                    roundness={0.55}
+                                    refraction={0.35}
+                                    bevel={0.45}
+                                    dispersion={0.15}
+                                    frost={0.35}
+                                    shine={0.9}
+                                    tint="#c4b5fd"
+                                    tintOpacity={0.14}
                                     iconColor="#ffffff"
-                                    plate="tilt"
-                                    tilt={30}
-                                    spread={0.5}
+                                    plate="offset"
+                                    spread={0.32}
                                     hover="press"
-                                    parallax={1}
+                                    parallax={0.8}
                                     labels="always"
                                     intro={true}
                                     theme={isDark ? 'dark' : 'light'}
@@ -166,17 +171,17 @@ const Connect: React.FC = () => {
                 <div className={`max-w-6xl mx-auto transition-all duration-1000 delay-400 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
                     <div className="grid md:grid-cols-3 gap-4 sm:gap-6">
                         {/* Email Card */}
-                        <div className={`group relative backdrop-blur-xl border p-6 sm:p-8 rounded-3xl sm:rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${isDark ? 'bg-[#0A0A0A]/60 border-white/5 hover:border-purple-500/30' : 'bg-white/70 border-black/5 hover:border-purple-500/40 shadow-sm'}`}>
-                            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div className={`group relative backdrop-blur-xl border p-6 sm:p-8 rounded-3xl sm:rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${isDark ? 'bg-[#090B16]/70 border-white/10 hover:border-purple-500/40' : 'bg-white/85 border-black/10 hover:border-purple-500/40 shadow-sm'}`}>
+                            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                             <div className="relative z-10 flex flex-col items-center text-center">
-                                <div className="w-16 h-16 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-6 text-purple-500 group-hover:scale-110 transition-transform duration-300">
+                                <div className="w-16 h-16 bg-gradient-to-br from-purple-500/20 to-indigo-500/10 border border-purple-500/25 rounded-2xl flex items-center justify-center mb-6 text-purple-400 group-hover:scale-110 transition-transform duration-300">
                                     <Mail className="w-8 h-8" />
                                 </div>
                                 <h3 className={`text-xl font-bold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>Email Us</h3>
                                 <p className={`text-sm mb-4 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Reach out for collaborations, queries, or feedback.</p>
                                 <a
                                     href="mailto:dataanalytics@stjosephs.ac.in"
-                                    className="text-purple-500 hover:text-purple-400 transition-colors text-sm font-medium inline-flex items-center gap-1"
+                                    className="text-purple-400 hover:text-cyan-400 transition-colors text-sm font-medium inline-flex items-center gap-1"
                                 >
                                     dataanalytics@stjosephs.ac.in
                                     <ExternalLink className="w-3 h-3" />
@@ -185,32 +190,35 @@ const Connect: React.FC = () => {
                         </div>
 
                         {/* Location Card */}
-                        <div className={`group relative backdrop-blur-xl border p-8 rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${isDark ? 'bg-[#0A0A0A]/60 border-white/5 hover:border-slate-500/30' : 'bg-white/70 border-black/5 hover:border-slate-500/40 shadow-sm'}`}>
-                            <div className="absolute inset-0 bg-gradient-to-br from-slate-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div className={`group relative backdrop-blur-xl border p-6 sm:p-8 rounded-3xl sm:rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${isDark ? 'bg-[#090B16]/70 border-white/10 hover:border-cyan-500/40' : 'bg-white/85 border-black/10 hover:border-cyan-500/40 shadow-sm'}`}>
+                            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                             <div className="relative z-10 flex flex-col items-center text-center">
-                                <div className="w-16 h-16 bg-slate-500/10 rounded-2xl flex items-center justify-center mb-6 text-slate-500 group-hover:scale-110 transition-transform duration-300">
+                                <div className="w-16 h-16 bg-gradient-to-br from-cyan-500/20 to-blue-500/10 border border-cyan-500/25 rounded-2xl flex items-center justify-center mb-6 text-cyan-400 group-hover:scale-110 transition-transform duration-300">
                                     <MapPin className="w-8 h-8" />
                                 </div>
                                 <h3 className={`text-xl font-bold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>Visit Us</h3>
                                 <p className={`text-sm mb-4 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Department of AI & Data Science</p>
-                                <span className={`text-sm font-medium ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                                <span className={`text-sm font-medium ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                                     St. Joseph's College of Engineering, Chennai
                                 </span>
                             </div>
                         </div>
 
                         {/* Phone Card */}
-                        <div className={`group relative backdrop-blur-xl border p-8 rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${isDark ? 'bg-[#0A0A0A]/60 border-white/5 hover:border-purple-500/30' : 'bg-white/70 border-black/5 hover:border-purple-500/40 shadow-sm'}`}>
-                            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div className={`group relative backdrop-blur-xl border p-6 sm:p-8 rounded-3xl sm:rounded-[2rem] overflow-hidden transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${isDark ? 'bg-[#090B16]/70 border-white/10 hover:border-emerald-500/40' : 'bg-white/85 border-black/10 hover:border-emerald-500/40 shadow-sm'}`}>
+                            <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                             <div className="relative z-10 flex flex-col items-center text-center">
-                                <div className="w-16 h-16 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-6 text-purple-500 group-hover:scale-110 transition-transform duration-300">
+                                <div className="w-16 h-16 bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/25 rounded-2xl flex items-center justify-center mb-6 text-emerald-400 group-hover:scale-110 transition-transform duration-300">
                                     <Phone className="w-8 h-8" />
                                 </div>
                                 <h3 className={`text-xl font-bold mb-2 ${isDark ? 'text-white' : 'text-slate-900'}`}>Call Us</h3>
                                 <p className={`text-sm mb-4 ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Available on weekdays during office hours.</p>
-                                <span className="text-purple-500 text-sm font-medium">
+                                <a
+                                    href="tel:+919940519002"
+                                    className="text-emerald-400 hover:text-cyan-400 transition-colors text-sm font-medium"
+                                >
                                     +91 99405 19002
-                                </span>
+                                </a>
                             </div>
                         </div>
                     </div>

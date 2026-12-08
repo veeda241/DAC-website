@@ -1,5 +1,5 @@
-import React from 'react';
-import { FileText, ExternalLink, FileBarChart } from 'lucide-react';
+import React, { useRef } from 'react';
+import { FileText, FileBarChart } from 'lucide-react';
 import { ClubReport } from '../../types';
 import { downloadAsPDF } from '../../utils/pdfGenerator';
 import { fetchReportFileUrl } from '../../services/supabaseService';
@@ -10,91 +10,126 @@ interface ReportsProps {
     reports: ClubReport[];
 }
 
+const toSafePdfFilename = (title: string): string =>
+    `${(title || 'DAC_Report').trim().replace(/[^a-z0-9_\-.]+/gi, '_')}.pdf`;
+
+const dataUriToBlob = async (dataUri: string): Promise<Blob> => {
+    try {
+        const res = await fetch(dataUri);
+        if (res.ok) return await res.blob();
+    } catch {
+        // Fall through to manual base64 decode
+    }
+    const commaIdx = dataUri.indexOf(',');
+    const meta = commaIdx >= 0 ? dataUri.slice(0, commaIdx) : '';
+    const rawData = commaIdx >= 0 ? dataUri.slice(commaIdx + 1) : dataUri;
+    const mimeMatch = /data:([^;]+)/i.exec(meta);
+    const mimeType = mimeMatch ? mimeMatch[1] : 'application/pdf';
+    const byteString = atob(rawData.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(byteString.length);
+    for (let i = 0; i < byteString.length; i++) {
+        bytes[i] = byteString.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mimeType });
+};
+
+const triggerBlobDownload = (blob: Blob, filename: string) => {
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+};
+
 const Reports: React.FC<ReportsProps> = ({ reports }) => {
     const { isDark } = useTheme();
+    const fileUrlCacheRef = useRef<Record<string, string>>({});
 
     const resolveFileUrl = async (report: ClubReport): Promise<string> => {
         if (report.fileUrl) return report.fileUrl;
+        if (fileUrlCacheRef.current[report.id]) return fileUrlCacheRef.current[report.id];
         if (report.id.length < 20) return '#';
-        return await fetchReportFileUrl(report.id);
+        const fetched = await fetchReportFileUrl(report.id);
+        if (fetched) fileUrlCacheRef.current[report.id] = fetched;
+        return fetched;
     };
 
     const handleDownload = async (report: ClubReport) => {
+        const filename = toSafePdfFilename(report.title);
         const fileUrl = await resolveFileUrl(report);
-        if (fileUrl && fileUrl !== '#') {
-            if (fileUrl.startsWith('data:application/pdf')) {
-                // Convert data URI to Blob to bypass browser URL length limits
-                try {
-                    const base64Parts = fileUrl.split(',');
-                    const byteString = atob(base64Parts[1]);
-                    const ab = new ArrayBuffer(byteString.length);
-                    const ia = new Uint8Array(ab);
-                    for (let i = 0; i < byteString.length; i++) {
-                        ia[i] = byteString.charCodeAt(i);
-                    }
-                    const blob = new Blob([ab], { type: 'application/pdf' });
-                    const blobUrl = URL.createObjectURL(blob);
-                    
-                    const link = document.createElement('a');
-                    link.href = blobUrl;
-                    link.download = report.title.replace(/\s+/g, '_') + '.pdf';
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    
-                    setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
-                    return;
-                } catch (err) {
-                    console.error("Failed to parse base64 PDF for download", err);
-                }
-            }
 
-            // Fallback for regular URLs or if Blob fails
-            const link = document.createElement('a');
-            link.href = fileUrl;
-            link.download = report.title.replace(/\s+/g, '_') + '.pdf';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        } else {
-            downloadAsPDF(report.title, report.description, `${report.title}.pdf`);
+        if (!fileUrl || fileUrl === '#') {
+            await downloadAsPDF(report.title, report.description, filename);
+            return;
         }
+
+        if (fileUrl.startsWith('data:')) {
+            try {
+                const blob = await dataUriToBlob(fileUrl);
+                triggerBlobDownload(blob, filename);
+                return;
+            } catch (err) {
+                console.error('Failed to decode data URI PDF for download:', err);
+            }
+        }
+
+        try {
+            const res = await fetch(fileUrl);
+            if (res.ok) {
+                const blob = await res.blob();
+                triggerBlobDownload(blob, filename);
+                return;
+            }
+        } catch {
+            // Cross-origin file URL; fall back to direct anchor download
+        }
+
+        const link = document.createElement('a');
+        link.href = fileUrl;
+        link.download = filename;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
     };
 
     const handlePreview = async (e: React.MouseEvent, report: ClubReport) => {
         e.preventDefault();
+        // Open tab synchronously within user gesture so mobile/desktop browsers don't block popup after await
+        const previewTab = window.open('', '_blank', 'noopener,noreferrer');
         const fileUrl = await resolveFileUrl(report);
 
         if (!fileUrl || fileUrl === '#') {
-            handleDownload({ ...report, fileUrl }); // Fallback if no file, generate simple PDF
+            previewTab?.close();
+            await handleDownload({ ...report, fileUrl });
             return;
         }
 
-        // Modern browsers block opening base64 data URIs directly in new tabs for security reasons.
-        // We bypass this by converting the data URI to a Blob and creating an Object URL.
-        if (fileUrl.startsWith('data:application/pdf')) {
+        if (fileUrl.startsWith('data:')) {
             try {
-                const base64Parts = fileUrl.split(',');
-                const byteString = atob(base64Parts[1]);
-                const ab = new ArrayBuffer(byteString.length);
-                const ia = new Uint8Array(ab);
-                for (let i = 0; i < byteString.length; i++) {
-                    ia[i] = byteString.charCodeAt(i);
-                }
-                const blob = new Blob([ab], { type: 'application/pdf' });
+                const blob = await dataUriToBlob(fileUrl);
                 const blobUrl = URL.createObjectURL(blob);
-                
-                window.open(blobUrl, '_blank');
-                
-                // Cleanup the object URL after 1 minute
+                if (previewTab && !previewTab.closed) {
+                    previewTab.location.href = blobUrl;
+                } else {
+                    triggerBlobDownload(blob, toSafePdfFilename(report.title));
+                }
                 setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+                return;
             } catch (err) {
-                console.error("Failed to parse base64 PDF for preview", err);
-                window.open(fileUrl, '_blank'); // fallback
+                console.error('Failed to parse data URI PDF for preview:', err);
             }
+        }
+
+        if (previewTab && !previewTab.closed) {
+            previewTab.location.href = fileUrl;
         } else {
-            // If it's a regular url (like s3 bucket link), just open it
-            window.open(fileUrl, '_blank');
+            await handleDownload({ ...report, fileUrl });
         }
     };
 
@@ -113,7 +148,7 @@ const Reports: React.FC<ReportsProps> = ({ reports }) => {
                     {reports.length > 0 ? reports.map(report => (
                         <div key={report.id} className={`group border rounded-[1.5rem] overflow-hidden hover:-translate-y-2 hover:shadow-2xl hover:shadow-purple-500/10 flex flex-col relative transition-all ${isDark ? 'bg-[#0A0A0C] border-white/5 hover:border-purple-500/30' : 'bg-white border-black/10 hover:border-purple-500/40 shadow-lg'}`}>
                             <a
-                                href="#"
+                                href="#preview-report"
                                 className="flex-1 flex flex-col"
                                 onClick={(e) => handlePreview(e, report)}
                             >
@@ -153,20 +188,18 @@ const Reports: React.FC<ReportsProps> = ({ reports }) => {
                                     </div>
                                 </div>
 
-                                <div className="p-6 flex-1 flex flex-col">
-                                    <div className="mb-4">
+                                <div className="p-6 pb-4 flex-1 flex flex-col">
+                                    <div>
                                         <h4 className={`font-bold text-lg mb-2 line-clamp-2 leading-tight group-hover:text-purple-400 transition-colors ${isDark ? 'text-white' : 'text-slate-900'}`}>{report.title}</h4>
                                         <p className="text-sm text-slate-500 line-clamp-3 leading-relaxed">{report.description}</p>
                                     </div>
-
-                                    <div className={`mt-auto pt-4 border-t flex justify-between items-center ${isDark ? 'border-white/5' : 'border-black/5'}`}>
-                                        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{report.date}</span>
-                                        <div onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-                                            <DownloadButton onDownload={() => handleDownload(report)} />
-                                        </div>
-                                    </div>
                                 </div>
                             </a>
+
+                            <div className={`px-6 py-4 border-t flex justify-between items-center ${isDark ? 'border-white/5' : 'border-black/5'}`}>
+                                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">{report.date}</span>
+                                <DownloadButton onDownload={() => handleDownload(report)} />
+                            </div>
                         </div>
                     )) : (
                         <div className={`col-span-full py-20 text-center border border-dashed rounded-[2rem] ${isDark ? 'text-slate-500 border-white/10 bg-white/5' : 'text-slate-600 border-black/10 bg-slate-50'}`}>

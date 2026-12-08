@@ -20,12 +20,11 @@
 .sm-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(2, 6, 23, 0.45);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(2, 6, 23, 0.62);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.2s ease;
+  will-change: opacity;
   z-index: 4;
 }
 
@@ -165,10 +164,8 @@
   right: 0;
   width: clamp(290px, 38vw, 440px);
   height: 100%;
-  background: var(--sm-panel-bg, rgba(10, 12, 24, 0.96));
+  background: var(--sm-panel-bg, #0a0c18);
   border-left: 1px solid var(--sm-panel-border, rgba(167, 139, 250, 0.18));
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
   display: flex;
   flex-direction: column;
   padding: 6.25rem 2.25rem 2rem 2.25rem;
@@ -176,6 +173,9 @@
   z-index: 10;
   pointer-events: none;
   opacity: 0;
+  will-change: transform;
+  transform: translateZ(0);
+  contain: layout style paint;
 }
 
 .staggered-menu-wrapper[data-open] .staggered-menu-panel {
@@ -211,7 +211,9 @@
   right: 0;
   height: 100%;
   width: 100%;
-  transform: translateX(0);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  contain: strict;
   opacity: 0;
 }
 
@@ -343,7 +345,12 @@
   letter-spacing: 0.04em;
   pointer-events: none;
   user-select: none;
-  opacity: var(--sm-num-opacity, 0);
+  opacity: 0;
+  transition: opacity 0.25s ease 0.15s;
+}
+
+.staggered-menu-wrapper[data-open] .sm-panel-list[data-numbering] .sm-panel-item::after {
+  opacity: 1;
 }
 
 /* Light theme surface tokens */
@@ -355,7 +362,7 @@
   --sm-toggle-border: rgba(15, 23, 42, 0.12);
   --sm-toggle-hover-bg: rgba(124, 58, 237, 0.1);
   --sm-toggle-hover-border: rgba(124, 58, 237, 0.35);
-  --sm-panel-bg: rgba(255, 255, 255, 0.97);
+  --sm-panel-bg: #ffffff;
   --sm-panel-border: rgba(15, 23, 42, 0.08);
   --sm-item-color: #0f172a;
   --sm-socials-color: #334155;

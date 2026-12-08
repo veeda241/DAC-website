@@ -98,7 +98,7 @@ const LandingPage: React.FC<LandingPageProps> = ({ events, reports, photos, team
         colors={['#B497CF', '#5227FF']}
         accentColor={isDark ? '#a78bfa' : '#5227ff'}
         closeOnClickAway={true}
-        onMenuOpen={prefetchPages}
+        onMenuOpen={() => setTimeout(prefetchPages, 380)}
         onToggleHover={prefetchPages}
         renderLogo={
           <div

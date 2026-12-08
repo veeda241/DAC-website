@@ -23,7 +23,7 @@ import {
 import LandingPage from './components/LandingPage';
 import LoadingScreen from './components/LoadingScreen';
 import { User, ClubEvent, Task, ActivityLog, Notification, UserRole, ClubReport, Photo, TaskStatus, TeamMember, PageView } from './types';
-import { MOCK_USERS, MOCK_REPORTS } from './constants';
+import { MOCK_USERS, MOCK_REPORTS, MOCK_MENTORS, MOCK_TEAM } from './constants';
 import { ThemeProvider } from './contexts/ThemeContext';
 
 const Dashboard = lazy(() => import('./components/Dashboard'));
@@ -43,7 +43,10 @@ const App: React.FC = () => {
     const [users, setUsers] = useState<User[]>(MOCK_USERS);
     const [reports, setReports] = useState<ClubReport[]>(MOCK_REPORTS);
     const [photos, setPhotos] = useState<Photo[]>([]);
-    const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
+    const [teamMembers, setTeamMembers] = useState<TeamMember[]>(() => [
+        ...MOCK_MENTORS.map((m, i) => ({ ...m, memberType: 'mentor' as const, displayOrder: i })),
+        ...MOCK_TEAM.map((m, i) => ({ ...m, memberType: 'team' as const, displayOrder: i })),
+    ]);
 
     // Dynamic State
     const [activityLog, setActivityLog] = useState<ActivityLog[]>([]);
@@ -52,6 +55,7 @@ const App: React.FC = () => {
     const usersLoadedRef = useRef(false);
     const tasksLoadedRef = useRef(false);
     const photosLoadedRef = useRef(false);
+    const teamMembersLoadedRef = useRef(false);
     const reportsLoadedRef = useRef<'none' | 'meta' | 'full'>('none');
 
     // Show intro loading video on page load
@@ -69,9 +73,14 @@ const App: React.FC = () => {
         return () => clearTimeout(timer);
     }, []);
 
-    // Fetch lightweight initial public data in parallel; defer multi-MB photos/reports until needed
+    // Fetch lightweight initial public events; defer photos, reports, and team_members until needed
     useEffect(() => {
         fetchEvents().then(setEvents).catch(err => console.error('Failed to load events:', err));
+    }, []);
+
+    const ensureTeamMembersLoaded = useCallback(() => {
+        if (teamMembersLoadedRef.current) return;
+        teamMembersLoadedRef.current = true;
         fetchTeamMembers().then(setTeamMembers).catch(err => console.error('Failed to load team members:', err));
     }, []);
 
@@ -102,8 +111,10 @@ const App: React.FC = () => {
             ensurePhotosLoaded();
         } else if (page === 'reports') {
             ensureReportsLoaded(false);
+        } else if (page === 'members') {
+            ensureTeamMembersLoaded();
         }
-    }, [ensurePhotosLoaded, ensureReportsLoaded]);
+    }, [ensurePhotosLoaded, ensureReportsLoaded, ensureTeamMembersLoaded]);
 
     // Lazy-fetch users only when Auth modal opens or user logs in
     useEffect(() => {
@@ -133,6 +144,7 @@ const App: React.FC = () => {
             fetchTasks().then(setTasks).catch(err => console.error('Failed to load tasks:', err));
         }
         ensurePhotosLoaded();
+        ensureTeamMembersLoaded();
         ensureReportsLoaded(true);
     }, [currentUser, ensurePhotosLoaded, ensureReportsLoaded]);
 

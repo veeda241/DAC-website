@@ -187,7 +187,7 @@ const Chatbot: React.FC = () => {
                             <div className="qwalt-header-name">Qwalt</div>
                             <div className="qwalt-header-status">DAC AI Assistant</div>
                         </div>
-                        <button className="qwalt-close-btn" onClick={handleClose}>
+                        <button aria-label="Close Qwalt chat" className="qwalt-close-btn" onClick={handleClose}>
                             <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                                 <path d="M1 1L13 13M1 13L13 1" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                             </svg>
@@ -233,7 +233,7 @@ const Chatbot: React.FC = () => {
                     <form className="qwalt-input-area" onSubmit={handleSubmit}>
                         <input
                             ref={inputRef}
-                            className="qwalt-input"
+                            aria-label="Message to Qwalt" className="qwalt-input"
                             type="text"
                             placeholder="Ask Qwalt anything..."
                             value={input}
@@ -241,7 +241,7 @@ const Chatbot: React.FC = () => {
                             disabled={isTyping}
                         />
                         <button
-                            className="qwalt-send-btn"
+                            aria-label="Send message" className="qwalt-send-btn"
                             type="submit"
                             disabled={!input.trim() || isTyping}
                         >

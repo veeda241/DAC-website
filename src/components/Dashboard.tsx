@@ -441,8 +441,8 @@ const Dashboard: React.FC<DashboardProps> = ({
       <div className="fixed top-4 right-4 z-[100] flex flex-col gap-2">
         {notifications.map(n => (
           <div key={n.id} className={`animate-fade-in-up min-w-[300px] p-4 rounded-lg shadow-xl border flex items-center justify-between ${n.type === 'success' ? 'bg-emerald-900/90 border-emerald-500/50 text-emerald-100' : 'bg-slate-800 border-slate-600'}`}>
-            <span className="text-sm font-medium">{n.message}</span>
-            <button onClick={() => removeNotification(n.id)} className="ml-4 hover:opacity-70"><X className="w-4 h-4" /></button>
+            <span role="status" className="text-sm font-medium">{n.message}</span>
+            <button type="button" aria-label={`Dismiss notification: ${n.message}`} onClick={() => removeNotification(n.id)} className="ml-4 hover:opacity-70"><X className="w-4 h-4" /></button>
           </div>
         ))}
       </div>
